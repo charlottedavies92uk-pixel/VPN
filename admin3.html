@@ -1,75 +1,107 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>SEBGBX ADMIN</title>
-<style>body{background:#1A0B2E;color:white;font-family:Arial;padding:16px 16px 90px;text-align:center}.vps{background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6);padding:18px;border-radius:22px;text-align:left}.vps b{font-size:22px}.bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:white;width:0%}button{padding:14px;border-radius:14px;border:none;font-weight:900;margin:6px;cursor:pointer}.btn2{background:white;color:#1A0B2E;width:45%}.friends{background:#221243;border-radius:20px;padding:10px 14px;text-align:left;margin-top:14px}.friend{border-bottom:1px solid rgba(255,255,255,.1);padding:12px 0}.friend b{font-size:15px}.friend p{font-size:12px;color:#A99FD1;margin-top:4px;word-break:break-all}.nav{position:fixed;bottom:0;left:0;right:0;background:#1E1245;display:grid;grid-template-columns:repeat(4,1fr);padding:10px}.nav button{background:none;color:#8B7FD1}.nav button.active{color:#F472B6}.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:20px;z-index:99}.modal-bg.show{display:flex}.modal{background:white;color:black;padding:20px;border-radius:20px;width:100%;max-width:360px;text-align:center}.modal input{width:100%;padding:13px;border-radius:12px;border:1px solid #ddd;margin-top:8px;text-align:center;font-size:15px}.tab{display:none}.tab.show{display:block}.codebox{background:linear-gradient(135deg,#FF2D95,#A855F7);color:white;padding:14px;border-radius:14px;margin-top:12px;text-align:left}.codebox b{word-break:break-all}</style>
-</head><body>
-<div class="vps"><small>VPS STATUS • 🟢 VPS ON</small><h2>🗄️ Online</h2><p>📍 Lagos • NG-01</p><p style="margin-top:12px">👥 Active Users: <b id="activeCount">0</b></p><p>🗄️ VPS Used: <b id="vpsData">0GB / 10,000GB</b></p><div class="bar"><i id="dataBar"></i></div><p id="vpsRemainText" style="font-size:12px;margin-top:6px">Remain: 10,000GB • Given: 0GB</p><p id="jsStatus" style="font-size:11px;margin-top:8px">JS...</p></div>
-<button class="btn2" onclick="openAdd()">💖 Add Friend</button><button class="btn2" onclick="loadFriends()">🔄 Refresh</button>
-<div id="tab-home" class="tab show"><div class="friends" id="friendsListHome"><p style="text-align:center;color:#A99FD1">Loading...</p></div></div>
-<div id="tab-friends" class="tab"><h3>Friends List</h3><div class="friends" id="friendsList"></div></div>
-<div id="tab-vpn" class="tab"><h3>Security</h3><p style="text-align:left;font-size:13px;line-height:1.7">🔒 Username must be unique. If ada exist, use ada885.<br>🔑 Long code, no guess.<br>♻️ Resend = Old die.<br>🗄️ VPS = 10,000GB Oracle Free.</p></div>
-<div id="tab-profile" class="tab"><h3>Professional Viga (Admin)</h3><p>SEBGBX • Lagos • Oracle Cloud</p></div>
-<div id="addModal" class="modal-bg"><div class="modal"><h3>💖 Add Friend</h3><p style="font-size:12px;color:#666">If Ada exist, use ada885</p><input id="addName" placeholder="e.g jamesq"><input id="addPhone" placeholder="+2348012345678"><input id="addGB" type="number" value="5"><p id="addError" style="color:red;font-size:12px;min-height:16px"></p><button id="createBtn" onclick="createFriend()" style="background:#1A0B2E;color:white;width:100%">⚡ Create User + Long Code</button><button onclick="closeAdd()" style="background:#eee;width:100%">Cancel</button></div></div>
-<div id="codeModal" class="modal-bg" onclick="if(event.target===this) closeCodeModal()"><div class="modal"><div style="font-size:28px">✅</div><h3>Friend Added!</h3><div class="codebox"><small id="codeModalName">ADA • 5GB</small><b id="codeModalCode">CODE</b><p id="codeModalSub" style="font-size:12px">Share am</p></div><button onclick="copyModalCode()" style="background:#1A0B2E;color:white;width:100%">📋 Copy Code</button><button onclick="shareWhatsApp()" style="background:#22C55E;color:white;width:100%">💬 Send for WhatsApp</button><button onclick="closeCodeModal()" style="background:#eee;width:100%">Done</button></div></div>
-<div class="nav"><button class="active" onclick="switchTab('home',this)">🏠 Home</button><button onclick="switchTab('friends',this)">👥 Friends</button><button onclick="switchTab('vpn',this)">🔒 Security</button><button onclick="switchTab('profile',this)">👤 Profile</button></div>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SEBGBX Admin 💖</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#ffe0f0,#e0c8ff 45%,#bde0ff);padding:14px}
+.top{display:flex;align-items:center;gap:10px}
+.logo{width:48px;height:48px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+h1{margin:0;font-size:22px;line-height:1}h1 span{font-size:12px;color:#666;font-weight:500}
+.pill{margin-left:auto;background:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.card{background:rgba(255,255,255,.92);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
+.vps{background:linear-gradient(135deg,#ff5ea8,#8b5cf6,#3b82f6);color:#fff;border-radius:22px;padding:16px;margin-top:14px}
+.vps b{font-size:18px}.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
+.bar{height:10px;background:rgba(255,255,255,.35);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;background:#fff;border-radius:99px;width:0%}
+.tabs{display:flex;gap:8px;margin-top:14px}
+.tab{flex:1;padding:11px;border-radius:14px;border:0;background:#fff;font-weight:800;cursor:pointer}
+.tab.on{background:#111;color:#fff}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;font-weight:800;cursor:pointer;font-size:15px}
+.btn-pink{background:linear-gradient(90deg,#ff5ea8,#8b5cf6);color:#fff}
+.btn-dark{background:#111;color:#fff}.btn-ghost{background:#f1f1f1}
+.friend{display:flex;gap:10px;align-items:center;background:#fff;padding:12px;border-radius:16px;margin-top:10px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0;font-size:15px}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}
+#modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px}
+.codebox{background:#fff7fb;border:2px dashed #ff5ea8;border-radius:14px;padding:12px;text-align:center;font-weight:900;letter-spacing:1px;margin:10px 0;word-break:break-all}
+.small{font-size:12px;color:#666}
+</style></head>
+<body>
+<div class="top"><div class="logo">🐱</div><h1>SEBGBX<span><br>Admin • Cute Edition 💖</span></h1><div class="pill">🟢 Online</div></div>
+
+<div class="vps"><b>🗄️ VPS STATUS</b><div class="row"><span>● Online • Lagos • NG-01</span><span id="vpsTxt">0GB / 10,000GB</span></div><div class="bar"><i id="vpsBar"></i></div><div class="row"><span>VPS Data Used</span><span id="vpsPct">0%</span></div></div>
+
+<div class="card"><b>✨ Quick Actions</b><br><br><button class="btn btn-pink" onclick="openAdd()">💖 Add Friend</button><br><br><button class="btn btn-dark" onclick="load()">🔄 Refresh</button><div class="small" id="status" style="margin-top:10px">Ready 💖</div></div>
+
+<div class="tabs"><button class="tab on" id="t1" onclick="showTab(1)">👥 Friends</button><button class="tab" id="t2" onclick="showTab(2)">🔑 Codes</button></div>
+
+<div id="list"></div>
+<div id="codes" style="display:none"></div>
+
+<div id="modal"><div class="sheet">
+<h2 style="margin:0">💖 Add Friend</h2>
+<input id="u" placeholder="Username e.g. james">
+<input id="p" placeholder="Phone e.g. +2348084777885">
+<select id="g"><option value="5">5 GB</option><option value="10">10 GB</option><option value="20">20 GB</option></select>
+<button class="btn btn-pink" id="createBtn" onclick="createFriend()">Create Friend ✨</button><br><br>
+<button class="btn btn-ghost" onclick="closeAdd()">Cancel</button>
+<div id="result"></div>
+</div></div>
+
 <script>
-var lastCode="",lastName="",lastLimit=5,lastPhone="";
 var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-function sbH(){ return { "apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation" }; }
-function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-document.getElementById('jsStatus').textContent="✅ JS LOADED "+new Date().toLocaleTimeString();
-function openAdd(){ document.getElementById('addModal').classList.add('show'); }
-function closeAdd(){ document.getElementById('addModal').classList.remove('show'); document.getElementById('addError').textContent=""; var b=document.getElementById('createBtn'); if(b){ b.textContent="⚡ Create User + Long Code"; b.disabled=false; } }
-function showCodeModal(n,c,l){ lastName=n; lastCode=c; lastLimit=l; document.getElementById('codeModalName').textContent=n.toUpperCase()+" • "+l+"GB LIMIT"; document.getElementById('codeModalCode').textContent=c; document.getElementById('codeModalSub').textContent="Share with "+n+" only"; document.getElementById('codeModal').classList.add('show'); }
-function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
-function copyModalCode(){ try{ navigator.clipboard.writeText(lastCode); }catch(e){} alert("✅ Copied: "+lastCode); }
-function shareWhatsApp(){ var t="Hi "+lastName+", your SEBGBX VPN:\nUsername: "+lastName.toLowerCase()+"\nCode: "+lastCode+" ("+lastLimit+"GB)"; window.open("https://wa.me/"+(lastPhone||"")+"?text="+encodeURIComponent(t),"_blank"); }
-function switchTab(t,btn){ document.querySelectorAll('.tab').forEach(function(s){ s.classList.remove('show'); }); document.getElementById('tab-'+t).classList.add('show'); if(btn){ document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active'); } loadFriends(); }
-function copyCode(c){ try{ navigator.clipboard.writeText(c); }catch(e){} alert("✅ Copied: "+c); }
-async function loadFriends(){
-  try{
-    var r1=await fetch(SB_URL+"/rest/v1/users?select=*&order=created_at.desc",{headers:sbH()}); var users=await r1.json(); if(!Array.isArray(users)) users=[];
-    var r2=await fetch(SB_URL+"/rest/v1/codes?select=*&is_active=eq.true&order=created_at.desc",{headers:sbH()}); var codes=await r2.json(); if(!Array.isArray(codes)) codes=[];
-    var tu=0,tg=0; codes.forEach(function(c){ tu+=Number(c.gb_used||0); tg+=Number(c.gb_total||0); });
-    document.getElementById('vpsData').textContent=tu.toFixed(2)+"GB / 10,000GB";
-    document.getElementById('vpsRemainText').textContent="Remain: "+(10000-tu).toFixed(2)+"GB • Given: "+tg+"GB";
-    document.getElementById('dataBar').style.width=Math.min((tu/10000)*100,100)+"%";
-    var map={}; codes.forEach(function(c){ if(!map[c.username]) map[c.username]=c; });
-    if(!users.length){ var e='<p style="text-align:center;color:#A99FD1">No users yet.<br>Tap Add Friend</p>'; document.getElementById('friendsListHome').innerHTML=e; document.getElementById('friendsList').innerHTML=e; document.getElementById('activeCount').textContent=0; return; }
-    var h=""; users.forEach(function(u){ var code=map[u.username]||null; var used=code?Number(code.gb_used||0):0; var lim=code?Number(code.gb_total||0):0; var rem=Math.max(lim-used,0); var st=code?"Connected":"Offline"; var ct=code?code.code:"No code yet"; h+='<div class="friend"><b>@'+esc(u.username)+' • '+st+'</b><p>'+esc(u.phone||'')+'</p><p>Used: '+used.toFixed(2)+'GB / '+lim+'GB • Remain: '+rem.toFixed(2)+'GB</p><p>'+esc(ct)+'</p>'+(code?'<button onclick="copyCode(\''+esc(code.code)+'\')" style="width:100%;background:#1A0B2E;color:#C084FC">📋 Copy Code</button>':'')+'<button onclick="resendCode(\''+esc(u.username)+'\','+(code?code.gb_total:5)+',\''+esc(u.phone||'')+'\')" style="width:100%;background:#FEF3C7">♻️ Resend New Code</button></div>'; });
-    document.getElementById('friendsListHome').innerHTML=h; document.getElementById('friendsList').innerHTML=h;
-    document.getElementById('activeCount').textContent=users.filter(function(u){ return map[u.username]; }).length;
-  }catch(e){ console.log(e); }
+function H(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"}}
+function showTab(n){document.getElementById('t1').className='tab'+(n==1?' on':'');document.getElementById('t2').className='tab'+(n==2?' on':'');document.getElementById('list').style.display=n==1?'block':'none';document.getElementById('codes').style.display=n==2?'block':'none'}
+function openAdd(){document.getElementById('modal').className='open';document.getElementById('modal').style.display='flex'}
+function closeAdd(){document.getElementById('modal').className='';document.getElementById('modal').style.display='none'}
+function mkCode(u){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";var s="";for(var i=0;i<12;i++)s+=c[Math.floor(Math.random()*c.length)];return u.toUpperCase()+"-"+s.slice(0,4)+"-"+s.slice(4,8)+"-"+s.slice(8,12)}
+async function load(){
+ document.getElementById('status').innerText="Loading...";
+ try{
+  var r=await fetch(SB_URL+"/rest/v1/users?select=*&order=created_at.desc",{headers:H()});
+  if(!r.ok) throw new Error(await r.text());
+  var users=await r.json();
+  var r2=await fetch(SB_URL+"/rest/v1/codes?select=*&order=created_at.desc",{headers:H()});
+  var codes=r2.ok?await r2.json():[];
+  var html="";var ch="";
+  var totalUsed=0,totalLimit=0;
+  users.forEach(function(f,i){
+    var cd=codes.find(function(x){return (x.username||"").toLowerCase()===(f.username||"").toLowerCase()})||{};
+    var used=Number(cd.gb_used||0),lim=Number(cd.gb_total||5);
+    totalUsed+=used;totalLimit+=lim;
+    var colors=["#ff5ea8","#8b5cf6","#3b82f6","#f59e0b","#10b981"];
+    html+='<div class="friend"><div class="av" style="background:'+colors[i%colors.length]+'">'+(f.username||"?").charAt(0).toUpperCase()+'</div><div style="flex:1"><b>'+f.username+'</b><div class="small">'+(f.phone||"")+' • '+used+'GB / '+lim+'GB</div></div><button onclick="copyCode(\''+(cd.code||"")+'\')">📋</button></div>';
+    if(cd.code) ch+='<div class="friend"><div style="flex:1"><b>'+f.username+'</b><div class="small">'+cd.code+'</div></div><button onclick="copyCode(\''+cd.code+'\')">📋</button></div>';
+  });
+  document.getElementById('list').innerHTML=html||'<div class="card">No friends yet. Tap Add Friend 💖</div>';
+  document.getElementById('codes').innerHTML=ch||'<div class="card">No codes yet.</div>';
+  var pct=totalLimit?Math.round(totalUsed/totalLimit*100):0;
+  document.getElementById('vpsTxt').innerText=totalUsed+"GB / 10000GB";
+  document.getElementById('vpsPct').innerText=pct+"% of friends limit";
+  document.getElementById('vpsBar').style.width=Math.min(pct,100)+"%";
+  document.getElementById('status').innerText="Loaded "+users.length+" friends ✅";
+ }catch(e){document.getElementById('status').innerText="❌ "+e.message}
 }
-function makeCode(un){ var ch="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; var p=[]; for(var i=0;i<4;i++){ var s=""; for(var j=0;j<4;j++) s+=ch.charAt(Math.floor(Math.random()*ch.length)); p.push(s); } return un.toUpperCase().slice(0,5)+"-"+p.join("-"); }
 async function createFriend(){
-  var btn=document.getElementById('createBtn'); var err=document.getElementById('addError'); err.textContent="";
-  var un=document.getElementById('addName').value.trim().toLowerCase().replace(/\s/g,'_');
-  var ph=document.getElementById('addPhone').value.trim().replace(/\s/g,'');
-  var lim=parseInt(document.getElementById('addGB').value)||5;
-  if(!un||un.length<3){ err.textContent="Username must be 3+ letters"; return; }
-  if(!ph){ err.textContent="Put phone first"; return; }
-  if(ph.startsWith('0')) ph='+234'+ph.slice(1); if(!ph.startsWith('+')) ph='+'+ph;
-  btn.textContent="⏳ Creating..."; btn.disabled=true;
-  try{
-    var chk=await fetch(SB_URL+"/rest/v1/users?select=username&username=eq."+encodeURIComponent(un),{headers:sbH()}); var cj=await chk.json();
-    if(Array.isArray(cj)&&cj.length){ err.textContent="❌ Username exists — try "+un+"885"; btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; return; }
-    var ins=await fetch(SB_URL+"/rest/v1/users",{method:"POST",headers:sbH(),body:JSON.stringify({username:un,phone:ph})});
-    if(!ins.ok){ var ej=await ins.json(); err.textContent="❌ "+(ej.message||"Insert failed"); btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; return; }
-    lastPhone=ph; var code=makeCode(un);
-    var ins2=await fetch(SB_URL+"/rest/v1/codes",{method:"POST",headers:sbH(),body:JSON.stringify({username:un,code:code,gb_total:lim,gb_used:0,is_active:true,is_used:false})});
-    if(!ins2.ok){ var ej2=await ins2.json(); err.textContent="❌ "+(ej2.message||"Code failed"); btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; return; }
-    closeAdd(); showCodeModal(un,code,lim); loadFriends();
-  }catch(e){ err.textContent="❌ "+e.message; btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; }
+ var u=document.getElementById('u').value.trim().toLowerCase();
+ var p=document.getElementById('p').value.trim();
+ var g=Number(document.getElementById('g').value);
+ if(!u){alert("Put username");return}
+ document.getElementById('createBtn').innerText="Creating...";
+ try{
+  var r=await fetch(SB_URL+"/rest/v1/users",{method:"POST",headers:H(),body:JSON.stringify({username:u,phone:p})});
+  if(!r.ok) throw new Error(await r.text());
+  var code=mkCode(u);
+  var r2=await fetch(SB_URL+"/rest/v1/codes",{method:"POST",headers:H(),body:JSON.stringify({username:u,code:code,gb_total:g,gb_used:0,is_active:true,is_used:false})});
+  if(!r2.ok) throw new Error(await r2.text());
+  document.getElementById('result').innerHTML='<div style="margin-top:12px;text-align:center"><b>🎉 FRIEND ADDED!</b><div class="codebox">'+code+'</div><button class="btn btn-pink" onclick="copyCode(\''+code+'\')">📋 Copy Code</button><br><br><button class="btn btn-dark" onclick="sendWA(\''+p+'\',\''+code+'\')">💬 Send for WhatsApp</button><br><br><button class="btn btn-ghost" onclick="closeAdd();load()">Done ✅</button></div>';
+  document.getElementById('createBtn').innerText="Create Friend ✨";
+ }catch(e){alert("❌ "+e.message);document.getElementById('createBtn').innerText="Create Friend ✨"}
 }
-async function resendCode(un,lim,ph){
-  if(!confirm("Resend new code for @"+un+"? Old go die.")) return;
-  lastPhone=ph||""; lastName=un; lastLimit=lim||5;
-  await fetch(SB_URL+"/rest/v1/codes?username=eq."+encodeURIComponent(un)+"&is_active=eq.true",{method:"PATCH",headers:sbH(),body:JSON.stringify({is_active:false})});
-  var code=makeCode(un);
-  await fetch(SB_URL+"/rest/v1/codes",{method:"POST",headers:sbH(),body:JSON.stringify({username:un,code:code,gb_total:lim,gb_used:0,is_active:true,is_used:false})});
-  showCodeModal(un,code,lim); loadFriends();
-}
-window.onload=function(){ loadFriends(); };
-</script>
-</body></html>
+function copyCode(c){if(!c){alert("No code");return}navigator.clipboard.writeText(c);alert("Copied: "+c)}
+function sendWA(phone,code){var n=(phone||"").replace(/\D/g,"");if(n.startsWith("0"))n="234"+n.slice(1);window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Hi! Your SEBGBX code is: "+code+" 💖"),"_blank")}
+load();
+</script></body></html>
