@@ -73,7 +73,6 @@
   .copy-btn{ background:#FCE7F3; color:#BE185D; border:none; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; margin-top:10px }
   .profile-box{ background:#221243; border-radius:20px; padding:18px; text-align:center }
   .profile-box .big-cat{ font-size:48px } .profile-box h3{ margin-top:8px } .profile-box p{ font-size:12px; color:#A99FD1; margin-top:4px }
-  /* FINE CODE CARD MODAL */
   .modal-bg{ position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:9998; display:none; align-items:center; justify-content:center; padding:20px }
   .modal-bg.show{ display:flex }
   .modal{ width:100%; max-width:360px; background:white; color:#1A0B2E; border-radius:24px; padding:22px; text-align:center }
@@ -88,9 +87,12 @@
   .btn-copy{ background:#1A0B2E; color:white }
   .btn-wa{ background:#22C55E; color:white }
   .btn-close{ background:#F3F4F6; color:#374151 }
+  .form-input{ width:100%; padding:14px; border-radius:14px; border:1px solid #E5E7EB; font-size:15px; margin-top:10px; text-align:center; outline:none }
 </style>
 </head>
 <body>
+
+<!-- ADMIN LOCK -->
 <div id="adminLock" style="position:fixed;inset:0;background:#1A0B2E;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
   <div style="width:100%;max-width:340px;background:#221243;border-radius:22px;padding:24px;text-align:center;color:white">
     <div style="font-size:40px">🔒</div>
@@ -103,6 +105,18 @@
     <button onclick="unlockAdmin()" style="width:100%;border:none;padding:14px;border-radius:14px;background:linear-gradient(135deg,#FF2D95,#A855F7);color:white;font-weight:900;margin-top:12px;cursor:pointer">Unlock Admin</button>
     <button onclick="copyAdminPass()" style="width:100%;border:none;padding:10px;border-radius:14px;background:#1A0B2E;color:#C084FC;font-weight:800;margin-top:8px;cursor:pointer;border:1px solid rgba(255,255,255,.15)">📋 Copy Password</button>
     <p style="font-size:11px;color:#A99FD1;margin-top:12px">If you no be Admin, go to footer link with your code.</p>
+  </div>
+</div>
+
+<!-- ADD FRIEND FORM -->
+<div id="addModal" class="modal-bg">
+  <div class="modal">
+    <h3>💖 Add Friend</h3>
+    <p>Type name + GB, no prompt</p>
+    <input id="addName" class="form-input" placeholder="Friend name e.g Ada">
+    <input id="addGB" class="form-input" type="number" value="10" placeholder="How many GB? e.g 10">
+    <button class="modal-btn btn-copy" onclick="createFriend()">⚡ Create Friend + Code</button>
+    <button class="modal-btn btn-close" onclick="document.getElementById('addModal').classList.remove('show')">Cancel</button>
   </div>
 </div>
 
@@ -128,6 +142,7 @@
     <div class="logo"><div class="logo-icon">🗄️</div><div><h1>SEB<span>GBX</span></h1><p>Personal VPS •</p></div></div>
     <div class="top-right"><span class="bell">🔔<i></i></span><div class="cat">🐱</div></div>
   </div>
+
   <div id="tab-home" class="tab-section">
     <div class="vps">
       <div class="vps-head"><small>VPS STATUS</small><span class="vps-on" id="vpsBadge">🟢 VPS ON</span></div>
@@ -141,21 +156,24 @@
     </div>
     <div class="actions-card">
       <div class="actions">
-        <button class="action" onclick="addFriend()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Share your VPS ›</span></button>
+        <button class="action" onclick="openAdd()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Share your VPS ›</span></button>
         <button class="action" onclick="generateVpn()"><span class="a-icon a-yellow">⚡</span><b>Generate VPN</b><span>Create config</span></button>
       </div>
     </div>
     <div class="list-head"><h3>Friends List</h3><a href="#" onclick="switchTab('friends'); return false;">See all ›</a></div>
     <div class="friends" id="friendsListHome"></div>
   </div>
+
   <div id="tab-friends" class="tab-section hidden">
-    <div class="list-head"><h3>Friends List</h3><a href="#" onclick="addFriend(); return false;">+ Add</a></div>
+    <div class="list-head"><h3>Friends List</h3><a href="#" onclick="openAdd(); return false;">+ Add</a></div>
     <div class="friends" id="friendsList"></div>
   </div>
+
   <div id="tab-vpn" class="tab-section hidden">
     <div class="list-head"><h3>VPN Configs</h3><a href="#" onclick="generateVpn(); return false;">+ New</a></div>
     <div id="vpnList"></div>
   </div>
+
   <div id="tab-profile" class="tab-section hidden">
     <div class="list-head"><h3>Profile</h3></div>
     <div class="profile-box">
@@ -165,6 +183,7 @@
       <p style="margin-top:12px; color:#fff; font-weight:700">Personal VPS only • Manual lend</p>
     </div>
   </div>
+
   <div class="nav">
     <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
     <button onclick="switchTab('friends', this)"><span>👥</span>Friends</button>
@@ -172,23 +191,48 @@
     <button onclick="switchTab('profile', this)"><span>👤</span>Profile</button>
   </div>
 </div>
+
 <script>
   const ADMIN_PASSWORD = "COLESTERLING@2026";
-  function togglePass(){ const i=document.getElementById('adminPassInput'); i.type = i.type==='password' ? 'text' : 'password'; }
-  function copyAdminPass(){ const v=document.getElementById('adminPassInput').value || ADMIN_PASSWORD; navigator.clipboard.writeText(v).then(()=>alert("Copied password!")); }
-  function unlockAdmin(){
-    const v = document.getElementById('adminPassInput').value;
-    if(v === ADMIN_PASSWORD){ localStorage.setItem('sebgbx_admin_ok','yes'); document.getElementById('adminLock').style.display='none'; }
-    else { alert("❌ Wrong Password\n\nYou no be Admin."); }
+
+  function togglePass(){
+    const i = document.getElementById('adminPassInput');
+    i.type = i.type === 'password' ? 'text' : 'password';
   }
-  if(localStorage.getItem('sebgbx_admin_ok')==='yes'){ document.getElementById('adminLock').style.display='none'; }
+
+  function copyAdminPass(){
+    document.getElementById('adminPassInput').value = ADMIN_PASSWORD;
+    document.getElementById('adminPassInput').type = 'text';
+    navigator.clipboard.writeText(ADMIN_PASSWORD).then(function(){
+      alert("✅ Password don enter box! Now tap Unlock Admin");
+    });
+  }
+
+  function unlockAdmin(){
+    const v = document.getElementById('adminPassInput').value.trim();
+    if(v === ADMIN_PASSWORD){
+      localStorage.setItem('sebgbx_admin_ok','yes');
+      document.getElementById('adminLock').style.display = 'none';
+    } else {
+      alert("❌ Wrong Password. You type " + v.length + " letters.");
+    }
+  }
+
+  if(localStorage.getItem('sebgbx_admin_ok') === 'yes'){
+    document.getElementById('adminLock').style.display = 'none';
+  }
 
   const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // Fine Code Card helpers
   let lastCode = "", lastName = "", lastLimit = 10;
+
+  function openAdd(){
+    document.getElementById('addModal').classList.add('show');
+    document.getElementById('addName').focus();
+  }
+
   function showCodeModal(name, code, limit){
     lastName = name; lastCode = code; lastLimit = limit;
     document.getElementById('codeModalName').textContent = name.toUpperCase() + " • " + limit + "GB LIMIT";
@@ -196,30 +240,45 @@
     document.getElementById('codeModalSub').textContent = "Share this code with " + name;
     document.getElementById('codeModal').classList.add('show');
   }
-  function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
-  function copyModalCode(){ navigator.clipboard.writeText(lastCode).then(()=>alert("✅ Copied: " + lastCode)); }
+
+  function closeCodeModal(){
+    document.getElementById('codeModal').classList.remove('show');
+  }
+
+  function copyModalCode(){
+    navigator.clipboard.writeText(lastCode).then(function(){
+      alert("✅ Copied: " + lastCode);
+    });
+  }
+
   function shareWhatsApp(){
     const text = "Hi " + lastName + ", your SEBGBX VPN code is: " + lastCode + " (" + lastLimit + "GB). Open https://charlottedavies92uk-pixel.github.io/VPN/footer.html and put code to connect.";
     window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
   }
 
   function switchTab(tab, btn){
-    document.querySelectorAll('.tab-section').forEach(s=>s.classList.add('hidden'));
-    const el = document.getElementById('tab-'+tab);
+    document.querySelectorAll('.tab-section').forEach(function(s){ s.classList.add('hidden'); });
+    const el = document.getElementById('tab-' + tab);
     if(el) el.classList.remove('hidden');
-    if(btn){ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
-    if(tab==='friends' || tab==='home') loadFriends();
-    if(tab==='vpn') loadVpns();
-    if(tab==='home') loadVpsStatus();
+    if(btn){
+      document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+    }
+    if(tab === 'friends' || tab === 'home') loadFriends();
+    if(tab === 'vpn') loadVpns();
+    if(tab === 'home') loadVpsStatus();
   }
+
   async function loadVpsStatus(){
     try{
-      const { data, error } = await supabaseClient.from('vps_status').select('*').eq('id',1).single();
-      if(error || !data) return;
+      const res = await supabaseClient.from('vps_status').select('*').eq('id',1).single();
+      if(res.error || !res.data) return;
+      const data = res.data;
       document.getElementById('vpsStatusText').textContent = data.status || 'Online';
       document.getElementById('vpsBadge').textContent = (data.status === 'Online' ? '🟢 VPS ON' : '🔴 VPS OFF');
       document.getElementById('vpsLocation').textContent = '📍 ' + (data.location || 'Lagos • NG-01');
-      const used = data.data_used_gb || 0; const total = data.data_total_gb || 10240;
+      const used = data.data_used_gb || 0;
+      const total = data.data_total_gb || 10240;
       const totalLabel = total >= 1024 ? (total/1024).toFixed(0) + 'TB' : total + 'GB';
       const usedLabel = used >= 1024 ? (used/1024).toFixed(1) + 'TB' : used + 'GB';
       document.getElementById('vpsData').innerHTML = usedLabel + ' <span>/ ' + totalLabel + '</span>';
@@ -228,38 +287,30 @@
       document.getElementById('vpsUptimePercent').textContent = data.uptime_percent || '99.9% stable';
     }catch(e){}
   }
-  function getLocalFriends(){ try{ return JSON.parse(localStorage.getItem('sebgbx_friends')||'[]'); }catch(e){ return []; } }
-  function saveLocalFriend(f){ const arr = getLocalFriends(); arr.unshift(f); localStorage.setItem('sebgbx_friends', JSON.stringify(arr)); }
+
+  function getLocalFriends(){
+    try{ return JSON.parse(localStorage.getItem('sebgbx_friends') || '[]'); }
+    catch(e){ return []; }
+  }
+
+  function saveLocalFriend(f){
+    const arr = getLocalFriends();
+    arr.unshift(f);
+    localStorage.setItem('sebgbx_friends', JSON.stringify(arr));
+  }
+
   function friendHTML(f){
     const used = f.data_used_gb ?? parseFloat(f.data_used) ?? 0;
     const limit = f.data_limit_gb ?? 10;
     let status = f.status;
     if(used >= limit && status === 'Connected') status = 'Expired';
-    const isConn = status==='Connected';
-    const isOff = status==='Offline';
+    const isConn = status === 'Connected';
+    const isOff = status === 'Offline';
     const tag = isConn ? 's-green' : isOff ? 's-grey' : 's-red';
     const dot = isConn ? 'i-green' : isOff ? 'i-grey' : 'i-red';
     const avatar = isConn ? 'f-tobi' : isOff ? 'f-ada' : 'f-musa';
     const btnC = isConn ? 'd-pink' : 'd-dark';
-    const letter = (f.name||'?').charAt(0).toUpperCase();
+    const letter = (f.name || '?').charAt(0).toUpperCase();
     const idVal = f.id || 0;
-    return `<div class="friend">
-      <div class="f-avatar ${avatar}">${letter}<i class="${dot}"></i></div>
-      <div class="f-info"><b>${f.name}</b><span class="${tag}">● ${status}</span><p>${used}GB / ${limit}GB • ${f.code || ''}</p><button class="copy-mini" onclick="navigator.clipboard.writeText('${f.code}'); alert('✅ Copied: ${f.code}')">📋 Copy Code</button></div>
-      <button class="disconnect ${btnC}" onclick="disconnectFriend(${idVal},'${f.name}','${f.code}')">Disconnect</button>
-    </div>`;
-  }
-  async function loadFriends(){
-    let data = [];
-    try{
-      // FIX: No .neq filter, select all then filter for phone
-      const res = await supabaseClient.from('friends').select('*').order('created_at',{ascending:false});
-      if(res.data) data = res.data.filter(x => x.name !== 'VPN');
-      if(res.error) console.log("loadFriends error:", res.error);
-    }catch(e){ console.log(e); }
-    // Merge with local backup so e must show even if Supabase select fail
-    const local = getLocalFriends().filter(x => x.name !== 'VPN');
-    const seen = new Set(data.map(d=>d.code));
-    for(const l of local){ if(!seen.has(l.code)) data.push(l); }
-    if(!data || data.length===0){
-      const empty = `<di
+    return '<div class="friend">'
+  
