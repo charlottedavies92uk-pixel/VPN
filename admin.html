@@ -54,14 +54,14 @@
   .f-tobi{ background:linear-gradient(135deg,#EC4899,#F472B6) } .f-ada{ background:linear-gradient(135deg,#3B82F6,#60A5FA) } .f-musa{ background:linear-gradient(135deg,#F97316,#FBBF24) }
   .f-avatar i{ position:absolute; bottom:0; right:0; width:12px; height:12px; border-radius:50%; border:2px solid #221243 }
   .i-green{ background:#22C55E } .i-grey{ background:#9CA3AF } .i-red{ background:#EF4444 }
-  .f-info{ flex:1 }
+  .f-info{ flex:1; min-width:0 }
   .f-info b{ font-size:15px; display:block }
   .f-info span{ font-size:11px; font-weight:800; padding:4px 9px; border-radius:20px; display:inline-block; margin-top:5px }
   .s-green{ background:#14532D; color:#4ADE80 } .s-grey{ background:#374151; color:#D1D5DB } .s-red{ background:#7F1D1D; color:#FCA5A5 }
   .f-info p{ font-size:12px; color:#A99FD1; margin-top:5px; word-break:break-all }
   .disconnect{ border:none; padding:9px 12px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0 }
   .d-pink{ background:#FCE7F3; color:#BE185D } .d-dark{ background:#3B2A5A; color:#A99FD1 }
-  .copy-mini{ background:#1A0B2E; color:#C084FC; border:1px solid rgba(255,255,255,.15); padding:6px 10px; border-radius:20px; font-size:11px; font-weight:800; cursor:pointer; margin-top:6px }
+  .copy-mini{ background:#1A0B2E; color:#C084FC; border:1px solid rgba(255,255,255,.15); padding:7px 10px; border-radius:20px; font-size:11px; font-weight:800; cursor:pointer; margin-top:6px; width:100% }
   .nav{ position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:420px; background:#1E1245; border-top:1px solid rgba(255,255,255,.08); display:grid; grid-template-columns:repeat(4,1fr); padding:10px 0 18px; z-index:10 }
   .nav button{ background:none; border:none; color:#8B7FD1; font-size:11px; font-weight:700; display:flex; flex-direction:column; gap:4px; align-items:center; cursor:pointer }
   .nav button.active{ color:#F472B6 }
@@ -73,6 +73,21 @@
   .copy-btn{ background:#FCE7F3; color:#BE185D; border:none; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; margin-top:10px }
   .profile-box{ background:#221243; border-radius:20px; padding:18px; text-align:center }
   .profile-box .big-cat{ font-size:48px } .profile-box h3{ margin-top:8px } .profile-box p{ font-size:12px; color:#A99FD1; margin-top:4px }
+  /* FINE CODE CARD MODAL */
+  .modal-bg{ position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:9998; display:none; align-items:center; justify-content:center; padding:20px }
+  .modal-bg.show{ display:flex }
+  .modal{ width:100%; max-width:360px; background:white; color:#1A0B2E; border-radius:24px; padding:22px; text-align:center }
+  .modal .check{ width:56px; height:56px; background:#DCFCE7; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto }
+  .modal h3{ margin-top:12px; font-size:19px }
+  .modal p{ font-size:13px; color:#6B7280; margin-top:4px }
+  .code-card{ background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:16px; padding:16px; margin-top:16px; color:white; text-align:left }
+  .code-card small{ font-size:11px; opacity:.9; letter-spacing:1px; font-weight:800 }
+  .code-card b{ font-size:18px; display:block; margin-top:6px; word-break:break-all; letter-spacing:.5px }
+  .code-card p{ color:white; opacity:.95; font-size:12px; margin-top:6px }
+  .modal-btn{ width:100%; border:none; padding:14px; border-radius:14px; font-weight:900; cursor:pointer; margin-top:10px; font-size:14px }
+  .btn-copy{ background:#1A0B2E; color:white }
+  .btn-wa{ background:#22C55E; color:white }
+  .btn-close{ background:#F3F4F6; color:#374151 }
 </style>
 </head>
 <body>
@@ -88,6 +103,23 @@
     <button onclick="unlockAdmin()" style="width:100%;border:none;padding:14px;border-radius:14px;background:linear-gradient(135deg,#FF2D95,#A855F7);color:white;font-weight:900;margin-top:12px;cursor:pointer">Unlock Admin</button>
     <button onclick="copyAdminPass()" style="width:100%;border:none;padding:10px;border-radius:14px;background:#1A0B2E;color:#C084FC;font-weight:800;margin-top:8px;cursor:pointer;border:1px solid rgba(255,255,255,.15)">📋 Copy Password</button>
     <p style="font-size:11px;color:#A99FD1;margin-top:12px">If you no be Admin, go to footer link with your code.</p>
+  </div>
+</div>
+
+<!-- FINE CODE CARD -->
+<div id="codeModal" class="modal-bg" onclick="if(event.target===this) closeCodeModal()">
+  <div class="modal">
+    <div class="check">✅</div>
+    <h3>Friend Added!</h3>
+    <p id="codeModalSub">Share this code with your friend</p>
+    <div class="code-card">
+      <small id="codeModalName">ADA • 1GB LIMIT</small>
+      <b id="codeModalCode">SEBGBX-ADA-9724</b>
+      <p>📍 Lagos • NG-01 • If data finish, e go disconnect automatically.</p>
+    </div>
+    <button class="modal-btn btn-copy" onclick="copyModalCode()">📋 Copy Code</button>
+    <button class="modal-btn btn-wa" onclick="shareWhatsApp()">💬 Send for WhatsApp</button>
+    <button class="modal-btn btn-close" onclick="closeCodeModal()">Done</button>
   </div>
 </div>
 
@@ -150,9 +182,27 @@
     else { alert("❌ Wrong Password\n\nYou no be Admin."); }
   }
   if(localStorage.getItem('sebgbx_admin_ok')==='yes'){ document.getElementById('adminLock').style.display='none'; }
+
   const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  // Fine Code Card helpers
+  let lastCode = "", lastName = "", lastLimit = 10;
+  function showCodeModal(name, code, limit){
+    lastName = name; lastCode = code; lastLimit = limit;
+    document.getElementById('codeModalName').textContent = name.toUpperCase() + " • " + limit + "GB LIMIT";
+    document.getElementById('codeModalCode').textContent = code;
+    document.getElementById('codeModalSub').textContent = "Share this code with " + name;
+    document.getElementById('codeModal').classList.add('show');
+  }
+  function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
+  function copyModalCode(){ navigator.clipboard.writeText(lastCode).then(()=>alert("✅ Copied: " + lastCode)); }
+  function shareWhatsApp(){
+    const text = "Hi " + lastName + ", your SEBGBX VPN code is: " + lastCode + " (" + lastLimit + "GB). Open https://charlottedavies92uk-pixel.github.io/VPN/footer.html and put code to connect.";
+    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+  }
+
   function switchTab(tab, btn){
     document.querySelectorAll('.tab-section').forEach(s=>s.classList.add('hidden'));
     const el = document.getElementById('tab-'+tab);
@@ -178,6 +228,8 @@
       document.getElementById('vpsUptimePercent').textContent = data.uptime_percent || '99.9% stable';
     }catch(e){}
   }
+  function getLocalFriends(){ try{ return JSON.parse(localStorage.getItem('sebgbx_friends')||'[]'); }catch(e){ return []; } }
+  function saveLocalFriend(f){ const arr = getLocalFriends(); arr.unshift(f); localStorage.setItem('sebgbx_friends', JSON.stringify(arr)); }
   function friendHTML(f){
     const used = f.data_used_gb ?? parseFloat(f.data_used) ?? 0;
     const limit = f.data_limit_gb ?? 10;
@@ -190,81 +242,24 @@
     const avatar = isConn ? 'f-tobi' : isOff ? 'f-ada' : 'f-musa';
     const btnC = isConn ? 'd-pink' : 'd-dark';
     const letter = (f.name||'?').charAt(0).toUpperCase();
+    const idVal = f.id || 0;
     return `<div class="friend">
       <div class="f-avatar ${avatar}">${letter}<i class="${dot}"></i></div>
-      <div class="f-info"><b>${f.name}</b><span class="${tag}">● ${status}</span><p>${used}GB / ${limit}GB used • ${f.code || ''}</p><button class="copy-mini" onclick="navigator.clipboard.writeText('${f.code}'); alert('Copied: ${f.code}')">📋 Copy Code</button></div>
-      <button class="disconnect ${btnC}" onclick="disconnectFriend(${f.id},'${f.name}')">Disconnect</button>
+      <div class="f-info"><b>${f.name}</b><span class="${tag}">● ${status}</span><p>${used}GB / ${limit}GB • ${f.code || ''}</p><button class="copy-mini" onclick="navigator.clipboard.writeText('${f.code}'); alert('✅ Copied: ${f.code}')">📋 Copy Code</button></div>
+      <button class="disconnect ${btnC}" onclick="disconnectFriend(${idVal},'${f.name}','${f.code}')">Disconnect</button>
     </div>`;
   }
   async function loadFriends(){
-    let data = null;
+    let data = [];
     try{
-      const res = await supabaseClient.from('friends').select('*').neq('name','VPN').order('created_at',{ascending:false});
-      if(res.error) { console.log(res.error); }
-      data = res.data;
+      // FIX: No .neq filter, select all then filter for phone
+      const res = await supabaseClient.from('friends').select('*').order('created_at',{ascending:false});
+      if(res.data) data = res.data.filter(x => x.name !== 'VPN');
+      if(res.error) console.log("loadFriends error:", res.error);
     }catch(e){ console.log(e); }
+    // Merge with local backup so e must show even if Supabase select fail
+    const local = getLocalFriends().filter(x => x.name !== 'VPN');
+    const seen = new Set(data.map(d=>d.code));
+    for(const l of local){ if(!seen.has(l.code)) data.push(l); }
     if(!data || data.length===0){
-      const empty = `<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No friends yet.<br>Tap Add Friend to add one.</div>`;
-      document.getElementById('friendsListHome').innerHTML = empty;
-      document.getElementById('friendsList').innerHTML = empty;
-      document.getElementById('activeCount').textContent = 0;
-      return;
-    }
-    for(const f of data){
-      const used = f.data_used_gb ?? 0; const limit = f.data_limit_gb ?? 10;
-      if(used >= limit && f.status === 'Connected'){
-        supabaseClient.from('friends').update({ status: 'Expired' }).eq('id', f.id).then(()=>{});
-        f.status = 'Expired';
-      }
-    }
-    const html = data.map(friendHTML).join('');
-    document.getElementById('friendsListHome').innerHTML = html;
-    document.getElementById('friendsList').innerHTML = html;
-    const active = data.filter(f=>f.status==='Connected').length;
-    document.getElementById('activeCount').textContent = active;
-  }
-  async function addFriend(){
-    const name = prompt("Friend name? e.g Tobi");
-    if(!name) return;
-    let limit = prompt("How many GB you wan give " + name + "? e.g 5, 10, 20");
-    if(!limit) limit = "10";
-    limit = parseInt(limit) || 10;
-    const code = "SEBGBX-" + name.toUpperCase().replace(/\s/g,'') + "-" + Math.floor(1000+Math.random()*9000);
-    // Try full insert first, if columns no dey, fallback to basic insert
-    let res = await supabaseClient.from('friends').insert([{ name: name, code: code, status: 'Connected', data_used: '0 GB', data_used_gb: 0, data_limit_gb: limit }]);
-    if(res.error){
-      console.log("Full insert failed, trying basic:", res.error);
-      res = await supabaseClient.from('friends').insert([{ name: name, code: code, status: 'Connected', data_used: '0 GB' }]);
-    }
-    if(res.error){ alert("❌ Error adding friend:\n\n" + res.error.message + "\n\nGo Supabase run the SQL I send you, then try again."); return; }
-    alert("✅ Friend Added!\n\nName: " + name + "\nCode: " + code + "\nData Limit: " + limit + "GB\n\nCopy code from list to send for WhatsApp.");
-    // Auto copy code
-    try{ await navigator.clipboard.writeText(code); }catch(e){}
-    loadFriends();
-  }
-  async function generateVpn(){
-    const code = "SEBGBX-VPN-" + Math.floor(1000+Math.random()*9000);
-    let res = await supabaseClient.from('friends').insert([{ name: 'VPN', code: code, status: 'Connected', data_used: '0 GB', data_used_gb: 0, data_limit_gb: 10 }]);
-    if(res.error){ res = await supabaseClient.from('friends').insert([{ name: 'VPN', code: code, status: 'Connected', data_used: '0 GB' }]); }
-    alert("⚡ VPN Generated!\n\n" + code);
-    loadVpns(); loadFriends();
-  }
-  async function loadVpns(){
-    const el = document.getElementById('vpnList');
-    if(!el) return;
-    let data = null;
-    try{ const res = await supabaseClient.from('friends').select('*').eq('name','VPN').order('created_at',{ascending:false}); data = res.data; }catch(e){}
-    if(!data || data.length===0){
-      el.innerHTML = `<div class="vpn-box"><b>⚡ No VPN yet</b><p>Tap Generate VPN to create one.</p><button class="copy-btn" onclick="generateVpn()">Generate VPN</button></div>`;
-      return;
-    }
-    el.innerHTML = data.map(v=>`<div class="vpn-box"><b>⚡ ${v.code}</b><p>Status: ${v.status} • ${v.data_used_gb||0}GB / ${v.data_limit_gb||10}GB</p><button class="copy-btn" onclick="navigator.clipboard.writeText('${v.code}'); alert('Copied!')">Copy Code</button></div>`).join('');
-  }
-  async function disconnectFriend(id, name){
-    if(!confirm("Disconnect " + name + "? If e no pay, disconnect am.")) return;
-    try{ await supabaseClient.from('friends').update({ status: 'Offline' }).eq('id', id); }catch(e){}
-    alert("🔴 " + name + " disconnected.");
-    loadFriends();
-  }
-  loadFriends(); loadVpns(); loadVpsStatus();
-</script>
+      const empty = `<di
