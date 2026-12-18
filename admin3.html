@@ -3,39 +3,81 @@
 <title>SEBGBX Admin 💖</title>
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-body{margin:0;min-height:100vh;background:linear-gradient(160deg,#ffe0f0,#e0c8ff 45%,#bde0ff);padding:14px}
-.top{display:flex;align-items:center;gap:10px}
-.logo{width:48px;height:48px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 8px 20px rgba(0,0,0,.15)}
-h1{margin:0;font-size:22px;line-height:1}h1 span{font-size:12px;color:#666;font-weight:500}
-.pill{margin-left:auto;background:#fff;padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
-.card{background:rgba(255,255,255,.92);border-radius:22px;padding:16px;margin-top:14px;box-shadow:0 10px 30px rgba(0,0,0,.10)}
-.vps{background:linear-gradient(135deg,#ff5ea8,#8b5cf6,#3b82f6);color:#fff;border-radius:22px;padding:16px;margin-top:14px}
-.vps b{font-size:18px}.row{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
-.bar{height:10px;background:rgba(255,255,255,.35);border-radius:99px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:#fff;border-radius:99px;width:0%}
-.tabs{display:flex;gap:8px;margin-top:14px}
-.tab{flex:1;padding:11px;border-radius:14px;border:0;background:#fff;font-weight:800;cursor:pointer}
-.tab.on{background:#111;color:#fff}
-.btn{width:100%;padding:13px;border:0;border-radius:14px;font-weight:800;cursor:pointer;font-size:15px}
-.btn-pink{background:linear-gradient(90deg,#ff5ea8,#8b5cf6);color:#fff}
-.btn-dark{background:#111;color:#fff}.btn-ghost{background:#f1f1f1}
-.friend{background:#fff;padding:12px;border-radius:16px;margin-top:10px}
-.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;flex-shrink:0}
-.mini{padding:7px 10px;border:0;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin:3px 2px 0 0}
-.m-green{background:#dcfce7}.m-red{background:#fee2e2}.m-grey{background:#f1f1f1}.m-blue{background:#dbeafe}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0;font-size:15px}
-#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:flex-end;justify-content:center}
+body{margin:0;background:#1A0B2E;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:420px;background:linear-gradient(180deg,#2A0A4A 0%,#1A0B2E 40%,#120826 100%);min-height:100vh;padding:22px 18px 90px;color:#fff;position:relative;overflow:hidden}
+.app::before{content:"";position:absolute;width:280px;height:280px;background:#FF2D95;opacity:.18;filter:blur(80px);border-radius:50%;top:-80px;left:-80px}
+.app::after{content:"";position:absolute;width:280px;height:280px;background:#7C3AED;opacity:.20;filter:blur(80px);border-radius:50%;bottom:100px;right:-100px}
+.top{position:relative;z-index:1;text-align:center}
+.logo{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#FF2D95,#A855F7,#00E5FF);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto;box-shadow:0 0 25px #FF2D95}
+.top h1{font-size:28px;font-weight:900;margin-top:12px}.top h1 span{color:#C084FC}
+.top p{font-size:12px;color:#C4B5FD;margin-top:4px}
+.vps{position:relative;z-index:1;background:linear-gradient(135deg,#FF2D95 0%,#A855F7 35%,#6366F1 65%,#3B82F6 100%);border-radius:22px;padding:18px;margin-top:22px}
+.vps-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;letter-spacing:2px}
+.badge{border:1px solid rgba(255,255,255,.6);padding:6px 12px;border-radius:999px;font-size:12px;letter-spacing:0}
+.vps h2{font-size:32px;margin:14px 0 2px}.vps h2 small{font-size:13px;font-weight:600}
+.cloud{position:absolute;right:16px;top:58px;font-size:64px;opacity:.9}
+.stats{display:flex;justify-content:space-between;border-top:1px solid rgba(255,255,255,.3);margin-top:16px;padding-top:14px}
+.stats span{font-size:12px;opacity:.9}.stats b{font-size:22px;display:block;margin-top:4px}.stats small{font-size:12px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;border-radius:10px;width:0%}
+.actions{position:relative;z-index:1;display:flex;gap:12px;margin-top:18px;background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6);padding:10px;border-radius:22px}
+.act{flex:1;background:#fff;color:#111;border-radius:16px;padding:16px;text-align:left;border:0;cursor:pointer}
+.act .ic{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font-size:26px}
+.act b{font-size:16px;display:block;margin-top:12px}.act span{font-size:12px;color:#666}
+.list-head{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.list-head b{font-size:22px}.list-head a{color:#C084FC;font-size:14px;text-decoration:none;font-weight:700}
+.search{position:relative;z-index:1;width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;padding:12px;border-radius:14px;margin-top:12px;outline:none}
+.search::placeholder{color:#A99FD1}
+.friend{position:relative;z-index:1;background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin-top:12px}
+.f-top{display:flex;gap:10px;align-items:center}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:18px;flex-shrink:0;position:relative}
+.dot{position:absolute;right:-1px;bottom:-1px;width:14px;height:14px;border-radius:50%;border:2px solid #221243}
+.mini{padding:7px 10px;border:0;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer;margin:4px 3px 0 0}
+.m-green{background:#dcfce7}.m-red{background:#fee2e2}.m-grey{background:#e9d5ff}.m-blue{background:#dbeafe}.m-yellow{background:#fef9c3}
+.small{font-size:12px;color:#C4B5FD;margin-top:2px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#1A0B2E;border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-around;padding:10px 0 14px;z-index:10}
+.nav button{background:none;border:0;color:#8B7FD1;font-size:12px;font-weight:700;cursor:pointer}.nav button.on{color:#FF2D95}.nav button span{font-size:22px;display:block}
+#modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);align-items:flex-end;justify-content:center;z-index:20}
 #modal.open{display:flex}
-.sheet{background:#fff;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px}
-.codebox{background:#fff7fb;border:2px dashed #ff5ea8;border-radius:14px;padding:12px;text-align:center;font-weight:900;letter-spacing:1px;margin:10px 0;word-break:break-all}
-.small{font-size:12px;color:#666}
+.sheet{background:#fff;color:#111;width:100%;max-width:420px;border-radius:22px 22px 0 0;padding:18px}
+.sheet input,.sheet select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0;font-size:15px}
+.btn{width:100%;padding:13px;border:0;border-radius:14px;font-weight:800;cursor:pointer;font-size:15px}
+.btn-pink{background:linear-gradient(90deg,#FF2D95,#A855F7);color:#fff}.btn-dark{background:#111;color:#fff}.btn-ghost{background:#f1f1f1}
+.codebox{background:#fff7fb;border:2px dashed #FF2D95;border-radius:14px;padding:12px;text-align:center;font-weight:900;margin:10px 0;word-break:break-all}
 </style></head>
-<body>
-<div class="top"><div class="logo">🐱</div><h1>SEBGBX<span><br>Admin • Cute Edition 💖</span></h1><div class="pill">🟢 Online</div></div>
-<div class="vps"><b>🗄️ VPS STATUS</b><div class="row"><span>● Online • Lagos • NG-01</span><span id="vpsTxt">0GB / 10,000GB</span></div><div class="bar"><i id="vpsBar"></i></div><div class="row"><span>VPS Data Used</span><span id="vpsPct">0%</span></div></div>
-<div class="card"><b>✨ Quick Actions</b><br><br><button class="btn btn-pink" onclick="openAdd()">💖 Add Friend</button><br><br><button class="btn btn-dark" onclick="load()">🔄 Refresh</button><div class="small" id="status" style="margin-top:10px">Ready 💖</div></div>
-<div class="tabs"><button class="tab on" id="t1" onclick="showTab(1)">👥 Friends</button><button class="tab" id="t2" onclick="showTab(2)">🔑 Codes</button></div>
-<div id="list"></div><div id="codes" style="display:none"></div>
+<body><div class="app">
+<div class="top"><div class="logo">🗄️</div><h1>SEB<span>GBX</span></h1><p>Admin • Personal VPS 💖</p></div>
+
+<div class="vps"><div class="vps-top"><span>VPS STATUS</span><span class="badge">🟢 VPS ON</span></div>
+<div class="cloud">☁️</div>
+<h2>🗄️ Online<small><br>📍 Lagos • NG-01</small></h2>
+<div class="stats">
+<div><span>👥 Active<br>Friends</span><b id="activeCount">0</b></div>
+<div><span>🗄️ Data Used</span><b id="vpsTxt">0GB <small>/ 10TB</small></b></div>
+<div><span>🕐 Uptime</span><b id="uptime">0 days</b><br><small>99.9% stable</small></div>
+</div>
+<div class="bar"><i id="vpsBar"></i></div>
+<div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px"><span id="onlineTxt">🟢 0 Online • ⚫ 0 Offline</span><span id="status">Ready 💖</span></div>
+</div>
+
+<div class="actions">
+<button class="act" onclick="openAdd()"><div class="ic" style="background:#FCE7F3">💖</div><b>Add Friend</b><span>Share your VPS ›</span></button>
+<button class="act" onclick="load()"><div class="ic" style="background:#FEF9C3">⚡</div><b>Refresh</b><span>Reload friends</span></button>
+</div>
+
+<div class="list-head"><b>Friends List</b><a href="#" onclick="load();return false">See all ›</a></div>
+<input class="search" id="search" placeholder="🔍 Search friend..." oninput="load()">
+<div id="list"></div>
+<div id="codes" style="display:none"></div>
+
+<div class="nav">
+<button class="on" onclick="showTab(1)"><span>🏠</span>Home</button>
+<button onclick="showTab(1)"><span>👥</span>Friends</button>
+<button onclick="showTab(2)"><span>🗄️</span>VPN</button>
+<button onclick="alert('SEBGBX Admin 💖')"><span>👤</span>Profile</button>
+</div>
+</div>
+
 <div id="modal"><div class="sheet">
 <h2 style="margin:0">💖 Add Friend</h2>
 <input id="u" placeholder="Username e.g. james">
@@ -44,80 +86,65 @@ input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;ma
 <button class="btn btn-pink" id="createBtn" onclick="createFriend()">Create Friend ✨</button><br><br>
 <button class="btn btn-ghost" onclick="closeAdd()">Cancel</button>
 <div id="result"></div></div></div>
+
 <script>
 var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
 function H(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"}}
-function showTab(n){document.getElementById('t1').className='tab'+(n==1?' on':'');document.getElementById('t2').className='tab'+(n==2?' on':'');document.getElementById('list').style.display=n==1?'block':'none';document.getElementById('codes').style.display=n==2?'block':'none'}
+function showTab(n){document.getElementById('list').style.display=n==1?'block':'none';document.getElementById('codes').style.display=n==2?'block':'none';if(n==2)load();}
 function openAdd(){document.getElementById('modal').className='open';document.getElementById('modal').style.display='flex'}
 function closeAdd(){document.getElementById('modal').className='';document.getElementById('modal').style.display='none'}
 function mkCode(u){var c="ABCDEFGHJKMNPQRSTUVWXYZ23456789";var s="";for(var i=0;i<12;i++)s+=c[Math.floor(Math.random()*c.length)];return u.toUpperCase()+"-"+s.slice(0,4)+"-"+s.slice(4,8)+"-"+s.slice(8,12)}
-var ALL=[];
+function expiryInfo(created){if(!created) return {txt:"No expiry",left:30,expired:false};var d=new Date(created);d.setDate(d.getDate()+30);var now=new Date();var diff=Math.ceil((d-now)/(1000*60*60*24));return {txt:"⏰ Expires "+d.toLocaleDateString('en-NG',{day:'numeric',month:'short'})+" • "+(diff<0?"Expired":diff+" days left"),left:diff,expired:diff<0};}
 async function load(){
  document.getElementById('status').innerText="Loading...";
  try{
-  var r=await fetch(SB_URL+"/rest/v1/users?select=*&order=created_at.desc",{headers:H()});
-  if(!r.ok) throw new Error(await r.text());
+  var q=(document.getElementById('search').value||"").trim().toLowerCase();
+  var r=await fetch(SB_URL+"/rest/v1/users?select=*&order=created_at.desc",{headers:H()}); if(!r.ok) throw new Error(await r.text());
   var users=await r.json();
-  var r2=await fetch(SB_URL+"/rest/v1/codes?select=*&order=created_at.desc",{headers:H()});
-  var codes=r2.ok?await r2.json():[];
-  ALL=codes;
-  var html="";var ch="";var totalUsed=0,totalLimit=0;
+  var r2=await fetch(SB_URL+"/rest/v1/codes?select=*&order=created_at.desc",{headers:H()}); var codes=r2.ok?await r2.json():[];
+  var r3=await fetch(SB_URL+"/rest/v1/devices?select=*",{headers:H()}); var devices=r3.ok?await r3.json():[];
+  var html="";var ch="";var totalUsed=0,totalLimit=0,online=0,offline=0;
   users.forEach(function(f,i){
+    if(q && (f.username||"").toLowerCase().indexOf(q)===-1 && (f.phone||"").indexOf(q)===-1) return;
     var cd=codes.find(function(x){return (x.username||"").toLowerCase()===(f.username||"").toLowerCase()})||{};
-    var used=Number(cd.gb_used||0),lim=Number(cd.gb_total||5);
-    totalUsed+=used;totalLimit+=lim;
-    var colors=["#ff5ea8","#8b5cf6","#3b82f6","#f59e0b","#10b981"];
+    var used=Number(cd.gb_used||0),lim=Number(cd.gb_total||5); totalUsed+=used;totalLimit+=lim;
+    var colors=["#FF2D95","#A855F7","#3B82F6","#F59E0B","#10B981"];
     var blocked=cd.is_active===false;
-    html+='<div class="friend"><div style="display:flex;gap:10px;align-items:center"><div class="av" style="background:'+colors[i%colors.length]+'">'+(f.username||"?").charAt(0).toUpperCase()+'</div><div style="flex:1"><b>'+f.username+(blocked?' 🔴 BLOCKED':'')+'</b><div class="small">'+(f.phone||"")+' • '+used+'GB / '+lim+'GB</div></div><button class="mini m-grey" onclick="copyCode(\''+(cd.code||"")+'\')">📋</button></div><div><button class="mini m-green" onclick="addGB(\''+f.username+'\','+lim+')">➕ +5GB</button><button class="mini m-blue" onclick="addGB10(\''+f.username+'\','+lim+')">➕ +10GB</button><button class="mini '+(blocked?'m-green':'m-red')+'" onclick="toggleBlock(\''+f.username+'\','+blocked+')">'+(blocked?'✅ Unblock':'🚫 Block')+'</button><button class="mini m-red" onclick="delFriend(\''+f.username+'\')">🗑️ Delete</button></div></div>';
-    if(cd.code) ch+='<div class="friend"><div style="flex:1"><b>'+f.username+'</b><div class="small">'+cd.code+'</div></div><button class="mini m-grey" onclick="copyCode(\''+cd.code+'\')">📋</button></div>';
+    var dev=devices.filter(function(d){return (d.username||"").toLowerCase()===(f.username||"").toLowerCase()});
+    var last=dev.length?new Date(Math.max.apply(null,dev.map(function(d){return new Date(d.last_seen||0)}))):null;
+    var isOnline=last && (Date.now()-last.getTime()<5*60*1000); if(isOnline) online++; else offline++;
+    var exp=expiryInfo(cd.created_at);
+    html+='<div class="friend"><div class="f-top"><div class="av" style="background:'+colors[i%colors.length]+'">'+(f.username||"?").charAt(0).toUpperCase()+'<span class="dot" style="background:'+(isOnline?'#22c55e':'#9ca3af')+'"></span></div><div style="flex:1"><b style="font-size:16px">'+f.username+(blocked?' 🔴 BLOCKED':'')+'</b><div class="small">'+(f.phone||"")+' • '+used+'GB / '+lim+'GB</div><div class="small">'+(isOnline?'🟢 Online now':'⚫ Offline'+(last?' • '+last.toLocaleString('en-NG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):''))+'</div><div class="small" style="color:'+(exp.expired?'#FF8FA3':'#C4B5FD')+'">'+exp.txt+'</div></div><button class="mini m-grey" onclick="copyCode(\''+(cd.code||"")+'\')">📋</button></div><div><button class="mini m-green" onclick="addGB(\''+f.username+'\','+lim+')">➕ +5GB</button><button class="mini m-blue" onclick="addGB10(\''+f.username+'\','+lim+')">➕ +10GB</button><button class="mini m-yellow" onclick="renew(\''+f.username+'\')">🔄 Renew</button><button class="mini '+(blocked?'m-green':'m-red')+'" onclick="toggleBlock(\''+f.username+'\','+blocked+')">'+(blocked?'✅ Unblock':'🚫 Block')+'</button><button class="mini m-red" onclick="delFriend(\''+f.username+'\')">🗑️ Delete</button></div></div>';
+    if(cd.code) ch+='<div class="friend"><div style="flex:1"><b>'+f.username+'</b><div class="small">'+cd.code+'</div><div class="small">'+exp.txt+'</div></div><button class="mini m-grey" onclick="copyCode(\''+cd.code+'\')">📋</button></div>';
   });
-  document.getElementById('list').innerHTML=html||'<div class="card">No friends yet. Tap Add Friend 💖</div>';
-  document.getElementById('codes').innerHTML=ch||'<div class="card">No codes yet.</div>';
-  var pct=totalLimit?Math.round(totalUsed/totalLimit*100):0;
-  document.getElementById('vpsTxt').innerText=totalUsed+"GB / 10000GB";
-  document.getElementById('vpsPct').innerText=pct+"% of friends limit";
-  document.getElementById('vpsBar').style.width=Math.min(pct,100)+"%";
-  document.getElementById('status').innerText="Loaded "+users.length+" friends ✅";
+  document.getElementById('list').innerHTML=html||'<div class="friend">No friends yet. Tap Add Friend 💖</div>';
+  document.getElementById('codes').innerHTML=ch||'<div class="friend">No codes yet.</div>';
+  document.getElementById('activeCount').innerText=users.length;
+  document.getElementById('onlineTxt').innerText="🟢 "+online+" Online • ⚫ "+offline+" Offline";
+  document.getElementById('vpsTxt').innerHTML=totalUsed+"GB <small>/ 10TB</small>";
+  document.getElementById('vpsBar').style.width=Math.min(totalLimit?Math.round(totalUsed/totalLimit*100):0,100)+"%";
+  document.getElementById('uptime').innerText="0 days";
+  document.getElementById('status').innerText="Loaded "+users.length+" ✅";
  }catch(e){document.getElementById('status').innerText="❌ "+e.message}
 }
 async function createFriend(){
- var u=document.getElementById('u').value.trim().toLowerCase();
- var p=document.getElementById('p').value.trim();
- var g=Number(document.getElementById('g').value);
- if(!u){alert("Put username");return}
- document.getElementById('createBtn').innerText="Creating...";
+ var u=document.getElementById('u').value.trim().toLowerCase(); var p=document.getElementById('p').value.trim(); var g=Number(document.getElementById('g').value);
+ if(!u){alert("Put username");return} document.getElementById('createBtn').innerText="Creating...";
  try{
-  var r=await fetch(SB_URL+"/rest/v1/users",{method:"POST",headers:H(),body:JSON.stringify({username:u,phone:p})});
-  if(!r.ok) throw new Error(await r.text());
+  var r=await fetch(SB_URL+"/rest/v1/users",{method:"POST",headers:H(),body:JSON.stringify({username:u,phone:p})}); if(!r.ok) throw new Error(await r.text());
   var code=mkCode(u);
-  var r2=await fetch(SB_URL+"/rest/v1/codes",{method:"POST",headers:H(),body:JSON.stringify({username:u,code:code,gb_total:g,gb_used:0,is_active:true,is_used:false})});
-  if(!r2.ok) throw new Error(await r2.text());
-  document.getElementById('result').innerHTML='<div style="margin-top:12px;text-align:center"><b>🎉 FRIEND ADDED!</b><div class="codebox">'+code+'</div><button class="btn btn-pink" onclick="copyCode(\''+code+'\')">📋 Copy Code</button><br><br><button class="btn btn-dark" onclick="sendWA(\''+p+'\',\''+code+'\')">💬 Send for WhatsApp</button><br><br><button class="btn btn-ghost" onclick="closeAdd();load()">Done ✅</button></div>';
+  var r2=await fetch(SB_URL+"/rest/v1/codes",{method:"POST",headers:H(),body:JSON.stringify({username:u,code:code,gb_total:g,gb_used:0,is_active:true,is_used:false})}); if(!r2.ok) throw new Error(await r2.text());
+  document.getElementById('result').innerHTML='<div style="margin-top:12px;text-align:center"><b>🎉 FRIEND ADDED!</b><div class="codebox">'+code+'</div><div class="small" style="color:#666">⏰ Expires in 30 days</div><button class="btn btn-pink" onclick="copyCode(\''+code+'\')">📋 Copy Code</button><br><br><button class="btn btn-dark" onclick="sendWA(\''+p+'\',\''+code+'\')">💬 Send for WhatsApp</button><br><br><button class="btn btn-ghost" onclick="closeAdd();load()">Done ✅</button></div>';
   document.getElementById('createBtn').innerText="Create Friend ✨";
  }catch(e){alert("❌ "+e.message);document.getElementById('createBtn').innerText="Create Friend ✨"}
 }
-async function addGB(u,cur){ var n=cur+5; if(!confirm("Add +5GB for "+u+"? "+cur+"GB → "+n+"GB"))return; await updateCode(u,{gb_total:n}); }
-async function addGB10(u,cur){ var n=cur+10; if(!confirm("Add +10GB for "+u+"? "+cur+"GB → "+n+"GB"))return; await updateCode(u,{gb_total:n}); }
-async function toggleBlock(u,isBlocked){ if(!confirm((isBlocked?"Unblock ":"Block ")+u+"?"))return; await updateCode(u,{is_active:isBlocked}); }
-async function updateCode(u,patch){
- try{
-  var r=await fetch(SB_URL+"/rest/v1/codes?username=eq."+encodeURIComponent(u),{method:"PATCH",headers:H(),body:JSON.stringify(patch)});
-  if(!r.ok) throw new Error(await r.text());
-  load();
- }catch(e){alert("❌ "+e.message)}
-}
-async function delFriend(u){
- if(!confirm("Delete "+u+" forever? Code go stop work."))return;
- if(!confirm("Are you sure? This no fit undo."))return;
- try{
-  await fetch(SB_URL+"/rest/v1/codes?username=eq."+encodeURIComponent(u),{method:"DELETE",headers:H()});
-  await fetch(SB_URL+"/rest/v1/devices?username=eq."+encodeURIComponent(u),{method:"DELETE",headers:H()});
-  var r=await fetch(SB_URL+"/rest/v1/users?username=eq."+encodeURIComponent(u),{method:"DELETE",headers:H()});
-  if(!r.ok) throw new Error(await r.text());
-  alert("Deleted "+u+" ✅"); load();
- }catch(e){alert("❌ "+e.message)}
-}
+async function addGB(u,cur){var n=cur+5;if(!confirm("Add +5GB for "+u+"? "+cur+"GB → "+n+"GB"))return;await updateCode(u,{gb_total:n});}
+async function addGB10(u,cur){var n=cur+10;if(!confirm("Add +10GB for "+u+"? "+cur+"GB → "+n+"GB"))return;await updateCode(u,{gb_total:n});}
+async function renew(u){if(!confirm("Renew "+u+" for 30 more days?"))return;await updateCode(u,{created_at:new Date().toISOString()});}
+async function toggleBlock(u,b){if(!confirm((b?"Unblock ":"Block ")+u+"?"))return;await updateCode(u,{is_active:b});}
+async function updateCode(u,patch){try{var r=await fetch(SB_URL+"/rest/v1/codes?username=eq."+encodeURIComponent(u),{method:"PATCH",headers:H(),body:JSON.stringify(patch)});if(!r.ok) throw new Error(await r.text());load();}catch(e){alert("❌ "+e.message)}}
+async function delFriend(u){if(!confirm("Delete "+u+" forever?"))return;if(!confirm("Are you sure? No fit undo."))return;try{await fetch(SB_URL+"/rest/v1/codes?username=eq."+encodeURIComponent(u),{method:"DELETE",headers:H()});await fetch(SB_URL+"/rest/v1/devices?username=eq."+encodeURIComponent(u),{method:"DELETE",headers:H()});var r=await fetch(SB_URL+"/rest/v1/users?username=eq."+encodeURIComponent(u),{method:"DELETE",headers:H()});if(!r.ok) throw new Error(await r.text());alert("Deleted "+u+" ✅");load();}catch(e){alert("❌ "+e.message)}}
 function copyCode(c){if(!c){alert("No code");return}navigator.clipboard.writeText(c);alert("Copied: "+c)}
 function sendWA(phone,code){var n=(phone||"").replace(/\D/g,"");if(n.startsWith("0"))n="234"+n.slice(1);window.open("https://wa.me/"+n+"?text="+encodeURIComponent("Hi! Your SEBGBX code is: "+code+" 💖"),"_blank")}
 load();
