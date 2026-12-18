@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEBGBX - Friend VPN</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
   *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
   body{background:#1A0B2E;display:flex;justify-content:center;min-height:100vh}
@@ -45,8 +44,8 @@
     <p>Admin go send you username + code for WhatsApp.<br>Put both here to connect.</p>
     <label class="label">USERNAME</label>
     <input class="code-input" id="usernameInput" placeholder="e.g ada" autocapitalize="off" autocomplete="off">
-    <label class="label">YOUR CODE (LONG CODE)</label>
-    <input class="code-input" id="codeInput" placeholder="ADA-X7K9-Q2M8-P4Z6-W9L2">
+    <label class="label">YOUR CODE</label>
+    <input class="code-input" id="codeInput" placeholder="FANS-BTPA-AG5Q-NR98">
     <div class="error" id="errorText"></div>
     <button class="btn btn-connect" onclick="connectFriend()">⚡ Connect VPN</button>
     <p style="text-align:center;margin-top:12px">No code? Ask Admin for WhatsApp.</p>
@@ -66,60 +65,67 @@
   <p class="note">Personal VPS only • No money • Manual lend<br>Only Admin fit give code. No share your code.<br>One code = One username.</p>
 </div>
 <script>
-  const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  let myCode = ""; let myName = "";
-  function getDeviceId(){ let id = localStorage.getItem('sebgbx_device_id'); if(!id){ id = 'dev-' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); localStorage.setItem('sebgbx_device_id', id); } return id; }
-  function showError(msg){ document.getElementById('errorText').textContent = msg; }
-  async function connectFriend(){
-    const username = document.getElementById('usernameInput').value.trim().toLowerCase();
-    const code = document.getElementById('codeInput').value.trim().toUpperCase();
-    showError("");
-    if(!username){ showError("Put your username first"); return; }
-    if(!code){ showError("Put your code first"); return; }
-    if(code.length < 20){ showError("❌ Code too short. Use the long code Admin send you."); return; }
-    const { data: user } = await supabaseClient.from('users').select('*').eq('username', username).single();
-    if(!user){ await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: false }); showError("❌ Username no exist. Register first, ask Admin."); return; }
-    const { data: codeRow } = await supabaseClient.from('codes').select('*').eq('code', code).single();
-    if(!codeRow){ await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: false }); showError("❌ Invalid Code."); return; }
-    if(codeRow.username !== username){ await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: false }); showError("❌ This code no be for you. E belong to @" + codeRow.username); return; }
-    if(!codeRow.is_active){ showError("🔴 This code don expire. Ask Admin for new code."); return; }
-    if(codeRow.is_used){ showError("🔴 This code don already use. Ask Admin for new one."); return; }
-    if((codeRow.gb_used || 0) >= (codeRow.gb_total || 0)){ showError("🔴 Your data don finish. Buy new one."); return; }
-    myCode = code; myName = username;
-    const deviceId = getDeviceId();
-    await supabaseClient.from('devices').upsert({ username: username, device_id: deviceId, last_seen: new Date().toISOString() }, { onConflict: 'username,device_id' });
-    await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: true });
-    localStorage.setItem('sebgbx_username', username); localStorage.setItem('sebgbx_code', code);
-    document.getElementById('loginCard').style.display = 'none';
-    document.getElementById('connectedBox').style.display = 'block';
-    document.getElementById('friendNameText').textContent = 'Welcome, ' + username;
-    document.getElementById('codeShowText').textContent = code.slice(0, 12) + '...';
-    // NEW: Used / Remain / Bar
-    const used = Number(codeRow.gb_used || 0);
-    const total = Number(codeRow.gb_total || 0);
-    const remain = Math.max(total - used, 0);
-    const pct = total > 0 ? (used / total * 100) : 0;
-    document.getElementById('dataUsedText').textContent = used.toFixed(2) + 'GB / ' + total + 'GB';
-    document.getElementById('dataRemainText').textContent = remain.toFixed(2) + 'GB remain';
-    document.getElementById('userBar').style.width = pct + '%';
-    document.getElementById('dataPercentText').textContent = pct.toFixed(0) + '% used • ' + remain.toFixed(2) + 'GB remain';
-    document.getElementById('statusText').textContent = 'Connected';
+  var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
+  var SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
+  function H(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"}}
+  function getDeviceId(){ var id=localStorage.getItem('sebgbx_device_id'); if(!id){ id='dev-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem('sebgbx_device_id',id);} return id; }
+  function showError(m){document.getElementById('errorText').textContent=m;}
+  async function sbGet(table,query){
+    var r=await fetch(SB_URL+"/rest/v1/"+table+"?"+query,{headers:H()});
+    if(!r.ok) throw new Error(await r.text());
+    return await r.json();
   }
-  async function disconnectMe(){
+  async function sbPost(table,body){
+    var r=await fetch(SB_URL+"/rest/v1/"+table,{method:"POST",headers:H(),body:JSON.stringify(body)});
+    if(!r.ok) throw new Error(await r.text());
+    return await r.json();
+  }
+  async function connectFriend(){
+    var username=document.getElementById('usernameInput').value.trim().toLowerCase();
+    var code=document.getElementById('codeInput').value.trim().toUpperCase();
+    showError("");
+    if(!username){showError("Put your username first");return;}
+    if(!code){showError("Put your code first");return;}
+    if(code.length < 10){showError("❌ Code too short. Use the code Admin send you.");return;}
+    try{
+      var users=await sbGet('users',"select=*&username=eq."+encodeURIComponent(username));
+      var user=users[0];
+      if(!user){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ Username no exist. Register first, ask Admin."); return; }
+      var codes=await sbGet('codes',"select=*&code=eq."+encodeURIComponent(code));
+      var codeRow=codes[0];
+      if(!codeRow){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ Invalid Code."); return; }
+      if((codeRow.username||"").toLowerCase()!==username){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ This code no be for you. E belong to @"+codeRow.username); return; }
+      if(codeRow.is_active===false){ showError("🔴 This code don expire. Ask Admin for new code."); return; }
+      if((Number(codeRow.gb_used||0)) >= (Number(codeRow.gb_total||0))){ showError("🔴 Your data don finish. Buy new one."); return; }
+      var deviceId=getDeviceId();
+      await sbPost('devices',{username:username,device_id:deviceId,last_seen:new Date().toISOString()});
+      await sbPost('login_attempts',{username:username,code_tried:code,success:true});
+      localStorage.setItem('sebgbx_username',username); localStorage.setItem('sebgbx_code',code);
+      document.getElementById('loginCard').style.display='none';
+      document.getElementById('connectedBox').style.display='block';
+      document.getElementById('friendNameText').textContent='Welcome, '+username;
+      document.getElementById('codeShowText').textContent=code.slice(0,12)+'...';
+      var used=Number(codeRow.gb_used||0); var total=Number(codeRow.gb_total||0);
+      var remain=Math.max(total-used,0); var pct=total>0?(used/total*100):0;
+      document.getElementById('dataUsedText').textContent=used.toFixed(2)+'GB / '+total+'GB';
+      document.getElementById('dataRemainText').textContent=remain.toFixed(2)+'GB remain';
+      document.getElementById('userBar').style.width=pct+'%';
+      document.getElementById('dataPercentText').textContent=pct.toFixed(0)+'% used • '+remain.toFixed(2)+'GB remain';
+      document.getElementById('statusText').textContent='Connected';
+    }catch(e){ showError("❌ "+e.message); }
+  }
+  function disconnectMe(){
     localStorage.removeItem('sebgbx_code');
-    document.getElementById('connectedBox').style.display = 'none';
-    document.getElementById('loginCard').style.display = 'block';
-    document.getElementById('codeInput').value = "";
+    document.getElementById('connectedBox').style.display='none';
+    document.getElementById('loginCard').style.display='block';
+    document.getElementById('codeInput').value="";
     showError(""); alert("🔴 Disconnected");
   }
-  window.onload = async () => {
-    const savedUser = localStorage.getItem('sebgbx_username');
-    const saved = localStorage.getItem('sebgbx_code');
-    if(savedUser) document.getElementById('usernameInput').value = savedUser;
-    if(saved) document.getElementById('codeInput').value = saved;
+  window.onload=function(){
+    var su=localStorage.getItem('sebgbx_username'); var s=localStorage.getItem('sebgbx_code');
+    if(su) document.getElementById('usernameInput').value=su;
+    if(s) document.getElementById('codeInput').value=s;
   };
 </script>
 </body>
-</html>
+     </html>
