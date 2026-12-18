@@ -15,7 +15,9 @@
   .top h1{font-size:28px;font-weight:900;margin-top:12px;letter-spacing:.5px}
   .top h1 span{color:#C084FC}
   .top p{font-size:12px;color:#C4B5FD;margin-top:4px}
-  .card{position:relative;z-index:1;background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:20px;margin-top:22px}
+  .ann{position:relative;z-index:1;background:linear-gradient(135deg,#FF2D95,#A855F7);border-radius:16px;padding:14px;margin-top:18px;display:none}
+  .ann b{font-size:13px}.ann p{font-size:13px;margin-top:4px;line-height:1.5;color:#fff}
+  .card{position:relative;z-index:1;background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:20px;margin-top:18px}
   .card h3{font-size:17px}
   .card p{font-size:12px;color:#A99FD1;margin-top:6px;line-height:1.5}
   .label{font-size:11px;color:#C4B5FD;margin-top:14px;display:block;text-align:left;font-weight:700;letter-spacing:.5px}
@@ -39,6 +41,7 @@
 <body>
 <div class="app">
   <div class="top"><div class="logo-icon">🗄️</div><h1>SEB<span>GBX</span></h1><p>Friend VPN • Personal VPS</p></div>
+  <div class="ann" id="annBox"><b>📢 Announcement from Admin</b><p id="annText"></p></div>
   <div class="card" id="loginCard">
     <h3>🔑 Enter Your Details</h3>
     <p>Admin go send you username + code for WhatsApp.<br>Put both here to connect.</p>
@@ -49,6 +52,7 @@
     <div class="error" id="errorText"></div>
     <button class="btn btn-connect" onclick="connectFriend()">⚡ Connect VPN</button>
     <p style="text-align:center;margin-top:12px">No code? Ask Admin for WhatsApp.</p>
+    <button class="btn" style="background:#25D366;color:#fff" onclick="chatAdmin()">💬 Chat Admin on WhatsApp</button>
   </div>
   <div class="status-box" id="connectedBox">
     <h2>🟢 Connected</h2>
@@ -70,16 +74,15 @@
   function H(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"}}
   function getDeviceId(){ var id=localStorage.getItem('sebgbx_device_id'); if(!id){ id='dev-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem('sebgbx_device_id',id);} return id; }
   function showError(m){document.getElementById('errorText').textContent=m;}
-  async function sbGet(table,query){
-    var r=await fetch(SB_URL+"/rest/v1/"+table+"?"+query,{headers:H()});
-    if(!r.ok) throw new Error(await r.text());
-    return await r.json();
+  async function sbGet(table,query){ var r=await fetch(SB_URL+"/rest/v1/"+table+"?"+query,{headers:H()}); if(!r.ok) throw new Error(await r.text()); return await r.json(); }
+  async function sbPost(table,body){ var r=await fetch(SB_URL+"/rest/v1/"+table,{method:"POST",headers:H(),body:JSON.stringify(body)}); if(!r.ok) throw new Error(await r.text()); return await r.json(); }
+  async function loadAnn(){
+    try{
+      var a=await sbGet('announcements',"select=*&order=created_at.desc&limit=1");
+      if(a[0] && a[0].message){ document.getElementById('annBox').style.display='block'; document.getElementById('annText').textContent=a[0].message; }
+    }catch(e){}
   }
-  async function sbPost(table,body){
-    var r=await fetch(SB_URL+"/rest/v1/"+table,{method:"POST",headers:H(),body:JSON.stringify(body)});
-    if(!r.ok) throw new Error(await r.text());
-    return await r.json();
-  }
+  function chatAdmin(){ window.open("https://wa.me/2348084777885?text="+encodeURIComponent("Hi Admin, I need help with my SEBGBX code 💖"),"_blank"); }
   async function connectFriend(){
     var username=document.getElementById('usernameInput').value.trim().toLowerCase();
     var code=document.getElementById('codeInput').value.trim().toUpperCase();
@@ -95,7 +98,7 @@
       var codeRow=codes[0];
       if(!codeRow){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ Invalid Code."); return; }
       if((codeRow.username||"").toLowerCase()!==username){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ This code no be for you. E belong to @"+codeRow.username); return; }
-      if(codeRow.is_active===false){ showError("🔴 This code don expire. Ask Admin for new code."); return; }
+      if(codeRow.is_active===false){ showError("🔴 This code don expire / blocked. Ask Admin."); return; }
       if((Number(codeRow.gb_used||0)) >= (Number(codeRow.gb_total||0))){ showError("🔴 Your data don finish. Buy new one."); return; }
       var deviceId=getDeviceId();
       await sbPost('devices',{username:username,device_id:deviceId,last_seen:new Date().toISOString()});
@@ -122,10 +125,11 @@
     showError(""); alert("🔴 Disconnected");
   }
   window.onload=function(){
+    loadAnn();
     var su=localStorage.getItem('sebgbx_username'); var s=localStorage.getItem('sebgbx_code');
     if(su) document.getElementById('usernameInput').value=su;
     if(s) document.getElementById('codeInput').value=s;
   };
 </script>
 </body>
-     </html>
+</html>
