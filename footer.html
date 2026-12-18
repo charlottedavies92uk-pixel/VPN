@@ -79,7 +79,14 @@
   async function loadAnn(){
     try{
       var a=await sbGet('announcements',"select=*&order=created_at.desc&limit=1");
-      if(a[0] && a[0].message){ document.getElementById('annBox').style.display='block'; document.getElementById('annText').textContent=a[0].message; }
+      if(a[0] && a[0].message){
+        var created=new Date(a[0].created_at);
+        var ageHrs=(Date.now()-created.getTime())/(1000*60*60);
+        if(ageHrs > 24){ document.getElementById('annBox').style.display='none'; return; }
+        var left=Math.ceil(24-ageHrs);
+        document.getElementById('annBox').style.display='block';
+        document.getElementById('annText').textContent=a[0].message+"  •  ⏰ Expires in "+left+"h";
+      }
     }catch(e){}
   }
   function chatAdmin(){ window.open("https://wa.me/2348084777885?text="+encodeURIComponent("Hi Admin, I need help with my SEBGBX code 💖"),"_blank"); }
@@ -132,4 +139,4 @@
   };
 </script>
 </body>
-</html>
+                                                                            </html>
