@@ -19,7 +19,8 @@
   .card{position:relative;z-index:1;background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:20px;margin-top:22px}
   .card h3{font-size:17px}
   .card p{font-size:12px;color:#A99FD1;margin-top:6px;line-height:1.5}
-  .code-input{width:100%;background:#1A0B2E;border:1px solid rgba(255,255,255,.15);color:white;padding:15px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;margin-top:16px;letter-spacing:1px;outline:none}
+  .label{font-size:11px;color:#C4B5FD;margin-top:14px;display:block;text-align:left;font-weight:700;letter-spacing:.5px}
+  .code-input{width:100%;background:#1A0B2E;border:1px solid rgba(255,255,255,.15);color:white;padding:15px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;margin-top:8px;letter-spacing:1px;outline:none}
   .code-input::placeholder{color:#8B7FD1;font-weight:600}
   .btn{width:100%;border:none;padding:15px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;margin-top:14px}
   .btn-connect{background:linear-gradient(135deg,#FF2D95,#A855F7);color:white}
@@ -31,6 +32,7 @@
   .status-row{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);font-size:13px}
   .status-row b{font-size:15px}
   .note{position:relative;z-index:1;text-align:center;font-size:11px;color:#A99FD1;margin-top:18px;line-height:1.6}
+  .error{color:#FF8FA3;font-size:12px;text-align:center;margin-top:10px;min-height:16px}
 </style>
 </head>
 <body>
@@ -40,56 +42,149 @@
     <h1>SEB<span>GBX</span></h1>
     <p>Friend VPN • Personal VPS</p>
   </div>
+
   <div class="card" id="loginCard">
-    <h3>🔑 Enter Your Code</h3>
-    <p>Admin go send you code for WhatsApp.<br>Put am here to connect.</p>
-    <input class="code-input" id="codeInput" placeholder="SEBGBX-TOBI-1234">
+    <h3>🔑 Enter Your Details</h3>
+    <p>Admin go send you username + code for WhatsApp.<br>Put both here to connect.</p>
+
+    <label class="label">USERNAME</label>
+    <input class="code-input" id="usernameInput" placeholder="e.g ada" autocapitalize="off" autocomplete="off">
+
+    <label class="label">YOUR CODE (LONG CODE)</label>
+    <input class="code-input" id="codeInput" placeholder="ADA-X7K9-Q2M8-P4Z6-W9L2">
+
+    <div class="error" id="errorText"></div>
     <button class="btn btn-connect" onclick="connectFriend()">⚡ Connect VPN</button>
     <p style="text-align:center;margin-top:12px">No code? Ask Admin for WhatsApp.</p>
   </div>
+
   <div class="status-box" id="connectedBox">
     <h2>🟢 Connected</h2>
     <p id="friendNameText">Welcome, Friend</p>
     <p>📍 Lagos • NG-01 • Oracle Cloud</p>
     <div class="status-row"><span>Data Used</span><b id="dataUsedText">0 GB</b></div>
+    <div class="status-row"><span>Code</span><b id="codeShowText">-</b></div>
     <div class="status-row"><span>Status</span><b id="statusText">Connected</b></div>
     <button class="btn btn-disconnect" onclick="disconnectMe()">Disconnect</button>
   </div>
-  <p class="note">Personal VPS only • No money • Manual lend<br>Only Admin fit give code. No share your code.</p>
+  <p class="note">Personal VPS only • No money • Manual lend<br>Only Admin fit give code. No share your code.<br>One code = One username. Code no fit work for another person.</p>
 </div>
+
 <script>
   const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  let myCode = ""; let myName = "";
+
+  let myCode = "";
+  let myName = "";
+
+  function getDeviceId(){
+    let id = localStorage.getItem('sebgbx_device_id');
+    if(!id){
+      id = 'dev-' + Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+      localStorage.setItem('sebgbx_device_id', id);
+    }
+    return id;
+  }
+
+  function showError(msg){
+    document.getElementById('errorText').textContent = msg;
+  }
+
   async function connectFriend(){
-    const code = document.getElementById('codeInput').value.trim();
-    if(!code){ alert("Put your code first"); return; }
-    const { data, error } = await supabaseClient.from('friends').select('*').eq('code', code).single();
-    if(error || !data){ alert("❌ Invalid Code\n\nThis code no dey for system. Ask Admin make e send correct code."); return; }
-    if(data.status === 'Expired'){ alert("🔴 This code don Expire\n\nAsk Admin for new code."); return; }
-    if(data.status === 'Offline'){ alert("🔴 This code don disconnect\n\nAsk Admin make e reconnect you."); return; }
-    myCode = code; myName = data.name;
+    const username = document.getElementById('usernameInput').value.trim().toLowerCase();
+    const code = document.getElementById('codeInput').value.trim().toUpperCase();
+    showError("");
+
+    if(!username){ showError("Put your username first"); return; }
+    if(!code){ showError("Put your code first"); return; }
+    if(code.length < 20){ showError("❌ Code too short. Use the long code Admin send you."); return; }
+
+    // 1. Check username exist?
+    const { data: user } = await supabaseClient.from('users').select('*').eq('username', username).single();
+    if(!user){
+      await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: false });
+      showError("❌ Username no exist. Register first, ask Admin.");
+      return;
+    }
+
+    // 2. Check code exist?
+    const { data: codeRow } = await supabaseClient.from('codes').select('*').eq('code', code).single();
+    if(!codeRow){
+      await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: false });
+      showError("❌ Invalid Code. This code no dey for system.");
+      return;
+    }
+
+    // 3. Check code belong to this username?
+    if(codeRow.username !== username){
+      await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: false });
+      showError("❌ This code no be for you. E belong to @" + codeRow.username);
+      return;
+    }
+
+    // 4. Check code still active?
+    if(!codeRow.is_active){
+      showError("🔴 This code don expire. Ask Admin for new code.");
+      return;
+    }
+    if(codeRow.is_used){
+      showError("🔴 This code don already use. Ask Admin for new one.");
+      return;
+    }
+
+    // 5. Check data remain?
+    if((codeRow.gb_used || 0) >= (codeRow.gb_total || 0)){
+      showError("🔴 Your data don finish. Buy new one.");
+      return;
+    }
+
+    // ✅ ALL PASS - Save device + mark used + success log
+    myCode = code; myName = username;
+    const deviceId = getDeviceId();
+
+    await supabaseClient.from('devices').upsert({
+      username: username,
+      device_id: deviceId,
+      last_seen: new Date().toISOString()
+    }, { onConflict: 'username,device_id' });
+
+    // NOTE: We no mark is_used = true here yet, because Ada fit disconnect/reconnect.
+    // We go mark is_used = true only when VPS confirm connection, or when Admin generate new code (old go die).
+    // For now, keep code active so refresh no go lock Ada out.
+
+    await supabaseClient.from('login_attempts').insert({ username, code_tried: code, success: true });
+
+    localStorage.setItem('sebgbx_username', username);
     localStorage.setItem('sebgbx_code', code);
+
     document.getElementById('loginCard').style.display = 'none';
     document.getElementById('connectedBox').style.display = 'block';
-    document.getElementById('friendNameText').textContent = 'Welcome, ' + data.name;
-    const used = data.data_used_gb ?? 0; const limit = data.data_limit_gb ?? 10;
-    document.getElementById('dataUsedText').textContent = used + 'GB / ' + limit + 'GB';
-    document.getElementById('statusText').textContent = data.status;
+    document.getElementById('friendNameText').textContent = 'Welcome, ' + username;
+    document.getElementById('codeShowText').textContent = code.slice(0, 12) + '...';
+    document.getElementById('dataUsedText').textContent = (codeRow.gb_used || 0) + 'GB / ' + (codeRow.gb_total || 0) + 'GB';
+    document.getElementById('statusText').textContent = 'Connected';
   }
+
   async function disconnectMe(){
-    if(myCode){ await supabaseClient.from('friends').update({ status: 'Offline' }).eq('code', myCode); }
     localStorage.removeItem('sebgbx_code');
+    // Keep username so Ada no need type am again
     document.getElementById('connectedBox').style.display = 'none';
     document.getElementById('loginCard').style.display = 'block';
     document.getElementById('codeInput').value = "";
+    showError("");
     alert("🔴 Disconnected");
   }
+
   window.onload = async () => {
+    const savedUser = localStorage.getItem('sebgbx_username');
     const saved = localStorage.getItem('sebgbx_code');
-    if(saved){ document.getElementById('codeInput').value = saved; connectFriend(); }
+    if(savedUser) document.getElementById('usernameInput').value = savedUser;
+    if(saved){
+      document.getElementById('codeInput').value = saved;
+      // No auto-connect with old code, make user press Connect so we check fresh
+    }
   };
 </script>
 </body>
-</html>
+     </html>
