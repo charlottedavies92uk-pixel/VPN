@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>TEST</title>
+<style>body{background:#1A0B2E;color:white;font-family:Arial;padding:20px;text-align:center}button{padding:16px 20px;border-radius:14px;border:none;font-weight:900;margin:10px;font-size:16px}.box{display:none;background:#FF2D95;padding:20px;border-radius:16px;margin-top:20px}</style>
+</head><body>
+<h2>TEST - If this tap, JS dey work</h2>
+<p id="status">JS NOT LOADED YET</p>
+<button onclick="sayHi()">👉 TAP ME - ADD FRIEND TEST</button>
+<button onclick="showBox('friends')">👉 TAP ME - FRIENDS TAB TEST</button>
+<div id="friends" class="box">✅ FRIENDS TAB WORK! JS dey alive!</div>
+<script>
+document.getElementById('status').textContent = "✅ JS LOADED - " + new Date().toLocaleTimeString();
+function sayHi(){ alert("✅ ADD FRIEND BUTTON WORK! JS dey alive!"); }
+function showBox(id){ document.getElementById(id).style.display='block'; }
+</script>
+</body></html>
