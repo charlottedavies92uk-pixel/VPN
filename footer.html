@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX - Friend VPN</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',Arial,sans-serif}
+  body{background:#1A0B2E;display:flex;justify-content:center;min-height:100vh}
+  .app{width:100%;max-width:420px;background:linear-gradient(180deg,#2A0A4A 0%,#1A0B2E 40%,#120826 100%);min-height:100vh;padding:22px 18px 30px;color:white;position:relative;overflow:hidden}
+  .app::before{content:"";position:absolute;width:280px;height:280px;background:#FF2D95;opacity:.18;filter:blur(80px);border-radius:50%;top:-80px;left:-80px}
+  .app::after{content:"";position:absolute;width:280px;height:280px;background:#7C3AED;opacity:.20;filter:blur(80px);border-radius:50%;bottom:100px;right:-100px}
+  .top{position:relative;z-index:1;text-align:center;margin-top:10px}
+  .logo-icon{width:64px;height:64px;border-radius:18px;background:linear-gradient(135deg,#FF2D95,#A855F7,#00E5FF);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto;box-shadow:0 0 25px #FF2D95}
+  .top h1{font-size:28px;font-weight:900;margin-top:12px;letter-spacing:.5px}
+  .top h1 span{color:#C084FC}
+  .top p{font-size:12px;color:#C4B5FD;margin-top:4px}
+  .card{position:relative;z-index:1;background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:20px;margin-top:22px}
+  .card h3{font-size:17px}
+  .card p{font-size:12px;color:#A99FD1;margin-top:6px;line-height:1.5}
+  .code-input{width:100%;background:#1A0B2E;border:1px solid rgba(255,255,255,.15);color:white;padding:15px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;margin-top:16px;letter-spacing:1px;outline:none}
+  .code-input::placeholder{color:#8B7FD1;font-weight:600}
+  .btn{width:100%;border:none;padding:15px;border-radius:14px;font-size:15px;font-weight:900;cursor:pointer;margin-top:14px}
+  .btn-connect{background:linear-gradient(135deg,#FF2D95,#A855F7);color:white}
+  .btn-disconnect{background:#FCE7F3;color:#BE185D}
+  .btn:active{transform:scale(.97)}
+  .status-box{position:relative;z-index:1;background:linear-gradient(135deg,#FF2D95 0%,#A855F7 35%,#6366F1 65%,#3B82F6 100%);border-radius:22px;padding:18px;margin-top:18px;display:none}
+  .status-box h2{font-size:26px;display:flex;align-items:center;gap:10px}
+  .status-box p{font-size:13px;opacity:.95;margin-top:6px}
+  .status-row{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);font-size:13px}
+  .status-row b{font-size:15px}
+  .note{position:relative;z-index:1;text-align:center;font-size:11px;color:#A99FD1;margin-top:18px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo-icon">🗄️</div>
+    <h1>SEB<span>GBX</span></h1>
+    <p>Friend VPN • Personal VPS</p>
+  </div>
+  <div class="card" id="loginCard">
+    <h3>🔑 Enter Your Code</h3>
+    <p>Admin go send you code for WhatsApp.<br>Put am here to connect.</p>
+    <input class="code-input" id="codeInput" placeholder="SEBGBX-TOBI-1234">
+    <button class="btn btn-connect" onclick="connectFriend()">⚡ Connect VPN</button>
+    <p style="text-align:center;margin-top:12px">No code? Ask Admin for WhatsApp.</p>
+  </div>
+  <div class="status-box" id="connectedBox">
+    <h2>🟢 Connected</h2>
+    <p id="friendNameText">Welcome, Friend</p>
+    <p>📍 Lagos • NG-01 • Oracle Cloud</p>
+    <div class="status-row"><span>Data Used</span><b id="dataUsedText">0 GB</b></div>
+    <div class="status-row"><span>Status</span><b id="statusText">Connected</b></div>
+    <button class="btn btn-disconnect" onclick="disconnectMe()">Disconnect</button>
+  </div>
+  <p class="note">Personal VPS only • No money • Manual lend<br>Only Admin fit give code. No share your code.</p>
+</div>
+<script>
+  const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let myCode = ""; let myName = "";
+  async function connectFriend(){
+    const code = document.getElementById('codeInput').value.trim();
+    if(!code){ alert("Put your code first"); return; }
+    const { data, error } = await supabaseClient.from('friends').select('*').eq('code', code).single();
+    if(error || !data){ alert("❌ Invalid Code\n\nThis code no dey for system. Ask Admin make e send correct code."); return; }
+    if(data.status === 'Expired'){ alert("🔴 This code don Expire\n\nAsk Admin for new code."); return; }
+    if(data.status === 'Offline'){ alert("🔴 This code don disconnect\n\nAsk Admin make e reconnect you."); return; }
+    myCode = code; myName = data.name;
+    localStorage.setItem('sebgbx_code', code);
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('connectedBox').style.display = 'block';
+    document.getElementById('friendNameText').textContent = 'Welcome, ' + data.name;
+    const used = data.data_used_gb ?? 0; const limit = data.data_limit_gb ?? 10;
+    document.getElementById('dataUsedText').textContent = used + 'GB / ' + limit + 'GB';
+    document.getElementById('statusText').textContent = data.status;
+  }
+  async function disconnectMe(){
+    if(myCode){ await supabaseClient.from('friends').update({ status: 'Offline' }).eq('code', myCode); }
+    localStorage.removeItem('sebgbx_code');
+    document.getElementById('connectedBox').style.display = 'none';
+    document.getElementById('loginCard').style.display = 'block';
+    document.getElementById('codeInput').value = "";
+    alert("🔴 Disconnected");
+  }
+  window.onload = async () => {
+    const saved = localStorage.getItem('sebgbx_code');
+    if(saved){ document.getElementById('codeInput').value = saved; connectFriend(); }
+  };
+</script>
+</body>
+</html>
