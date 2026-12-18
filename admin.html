@@ -21,8 +21,6 @@
   .bell{ font-size:24px; position:relative }
   .bell i{ position:absolute; top:2px; right:0; width:9px; height:9px; background:#FF2D95; border-radius:50%; display:block; border:2px solid #1A0B2E }
   .cat{ width:44px; height:44px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; border:2px solid #FF9DE2; overflow:hidden }
-
-  /* VPS STATUS - EXACT PHOTO */
   .vps{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95 0%,#A855F7 35%,#6366F1 65%,#3B82F6 100%); border-radius:22px; padding:18px; margin-top:18px; box-shadow:0 15px 35px rgba(255,45,149,.35); overflow:hidden }
   .vps::after{ content:"☁️"; position:absolute; right:14px; top:48px; font-size:58px; opacity:.95; filter:drop-shadow(0 5px 10px rgba(0,0,0,.2)) }
   .vps-head{ display:flex; justify-content:space-between; align-items:center }
@@ -38,8 +36,6 @@
   .vps-stat p{ font-size:11px; opacity:.85; margin-top:2px }
   .bar{ height:6px; background:rgba(255,255,255,.25); border-radius:10px; margin-top:8px; overflow:hidden }
   .bar i{ display:block; height:100%; width:45%; background:white; border-radius:10px }
-
-  /* ACTIONS - EXACT PHOTO */
   .actions-card{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:22px; padding:10px; margin-top:16px; box-shadow:0 10px 30px rgba(168,85,247,.35) }
   .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
   .action{ background:white; border-radius:16px; padding:18px 14px; cursor:pointer; border:none; text-align:left; color:#1A0B2E }
@@ -48,8 +44,6 @@
   .a-pink{ background:#FCE7F3 } .a-yellow{ background:#FEF3C7 }
   .action b{ font-size:15px; display:block }
   .action span{ font-size:12px; color:#6B7280; display:block; margin-top:3px }
-
-  /* FRIENDS LIST - EXACT PHOTO */
   .list-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; margin:20px 0 12px }
   .list-head h3{ font-size:18px; font-weight:800 }
   .list-head a{ color:#C084FC; font-size:13px; font-weight:700; text-decoration:none }
@@ -68,12 +62,18 @@
   .disconnect{ border:none; padding:9px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0 }
   .d-pink{ background:#FCE7F3; color:#BE185D } .d-dark{ background:#3B2A5A; color:#A99FD1 }
   .disconnect:active{ transform:scale(.95) }
-
-  /* BOTTOM NAV - EXACT PHOTO - HOME FRIENDS VPN PROFILE */
   .nav{ position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:420px; background:#1E1245; border-top:1px solid rgba(255,255,255,.08); display:grid; grid-template-columns:repeat(4,1fr); padding:10px 0 18px; z-index:10 }
   .nav button{ background:none; border:none; color:#8B7FD1; font-size:11px; font-weight:700; display:flex; flex-direction:column; gap:4px; align-items:center; cursor:pointer }
   .nav button.active{ color:#F472B6 }
   .nav button span{ font-size:22px }
+  /* TABS API - hide/show only, no design change */
+  .tab-section{ position:relative; z-index:1 }
+  .tab-section.hidden{ display:none }
+  .vpn-box{ background:#221243; border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:16px; margin-bottom:12px }
+  .vpn-box b{ font-size:14px } .vpn-box p{ font-size:12px; color:#A99FD1; margin-top:6px; word-break:break-all }
+  .copy-btn{ background:#FCE7F3; color:#BE185D; border:none; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; margin-top:10px }
+  .profile-box{ background:#221243; border-radius:20px; padding:18px; text-align:center }
+  .profile-box .big-cat{ font-size:48px } .profile-box h3{ margin-top:8px } .profile-box p{ font-size:12px; color:#A99FD1; margin-top:4px }
 </style>
 </head>
 <body>
@@ -83,77 +83,149 @@
     <div class="top-right"><span class="bell">🔔<i></i></span><div class="cat">🐱</div></div>
   </div>
 
-  <!-- VPS STATUS -->
-  <div class="vps">
-    <div class="vps-head"><small>VPS STATUS</small><span class="vps-on">🟢 VPS ON</span></div>
-    <h2><span>🗄️</span> Online</h2>
-    <p>📍 Lagos • NG-01</p>
-    <div class="vps-stats">
-      <div class="vps-stat"><small>👥 Active Friends</small><b id="activeCount">3</b><p></p></div>
-      <div class="vps-stat"><small>🗄️ Data Used</small><b>45GB <span>/ 100GB</span></b><div class="bar"><i></i></div></div>
-      <div class="vps-stat"><small>🕐 Uptime</small><b>12 <span>days</span></b><p>99.9% stable</p></div>
+  <!-- ===== TAB: HOME ===== -->
+  <div id="tab-home" class="tab-section">
+    <div class="vps">
+      <div class="vps-head"><small>VPS STATUS</small><span class="vps-on">🟢 VPS ON</span></div>
+      <h2><span>🗄️</span> Online</h2>
+      <p>📍 Lagos • NG-01</p>
+      <div class="vps-stats">
+        <div class="vps-stat"><small>👥 Active Friends</small><b id="activeCount">3</b><p></p></div>
+        <div class="vps-stat"><small>🗄️ Data Used</small><b>45GB <span>/ 100GB</span></b><div class="bar"><i id="dataBar"></i></div></div>
+        <div class="vps-stat"><small>🕐 Uptime</small><b>12 <span>days</span></b><p>99.9% stable</p></div>
+      </div>
     </div>
+    <div class="actions-card">
+      <div class="actions">
+        <button class="action" onclick="addFriend()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Share your VPS ›</span></button>
+        <button class="action" onclick="generateVpn()"><span class="a-icon a-yellow">⚡</span><b>Generate VPN</b><span>Create config</span></button>
+      </div>
+    </div>
+    <div class="list-head"><h3>Friends List</h3><a href="#" onclick="switchTab('friends'); return false;">See all ›</a></div>
+    <div class="friends" id="friendsListHome"></div>
   </div>
 
-  <!-- ACTIONS -->
-  <div class="actions-card">
-    <div class="actions">
-      <button class="action" onclick="addFriend()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Share your VPS ›</span></button>
-      <button class="action" onclick="generateVpn()"><span class="a-icon a-yellow">⚡</span><b>Generate VPN</b><span>Create config</span></button>
-    </div>
+  <!-- ===== TAB: FRIENDS ===== -->
+  <div id="tab-friends" class="tab-section hidden">
+    <div class="list-head"><h3>Friends List</h3><a href="#" onclick="addFriend(); return false;">+ Add</a></div>
+    <div class="friends" id="friendsList"></div>
   </div>
 
-  <!-- FRIENDS LIST -->
-  <div class="list-head"><h3>Friends List</h3><a href="#">See all ›</a></div>
-  <div class="friends" id="friendsList">
-    <div class="friend" data-name="Tobi">
-      <div class="f-avatar f-tobi">T<i class="i-green"></i></div>
-      <div class="f-info"><b>Tobi</b><span class="s-green">● Connected</span><p>12.4 GB used</p></div>
-      <button class="disconnect d-pink" onclick="disconnectFriend(this,'Tobi')">Disconnect</button>
-    </div>
-    <div class="friend" data-name="Ada">
-      <div class="f-avatar f-ada">A<i class="i-grey"></i></div>
-      <div class="f-info"><b>Ada</b><span class="s-grey">● Offline</span><p>8.1 GB used</p></div>
-      <button class="disconnect d-dark" onclick="disconnectFriend(this,'Ada')">Disconnect</button>
-    </div>
-    <div class="friend" data-name="Musa">
-      <div class="f-avatar f-musa">M<i class="i-red"></i></div>
-      <div class="f-info"><b>Musa</b><span class="s-red">● Expired</span><p>24.5 GB used</p></div>
-      <button class="disconnect d-dark" onclick="disconnectFriend(this,'Musa')">Disconnect</button>
+  <!-- ===== TAB: VPN ===== -->
+  <div id="tab-vpn" class="tab-section hidden">
+    <div class="list-head"><h3>VPN Configs</h3><a href="#" onclick="generateVpn(); return false;">+ New</a></div>
+    <div id="vpnList"></div>
+  </div>
+
+  <!-- ===== TAB: PROFILE ===== -->
+  <div id="tab-profile" class="tab-section hidden">
+    <div class="list-head"><h3>Profile</h3></div>
+    <div class="profile-box">
+      <div class="big-cat">🐱</div>
+      <h3>Admin</h3>
+      <p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud</p>
+      <p style="margin-top:12px; color:#fff; font-weight:700">Personal VPS only • No money • Manual lend</p>
     </div>
   </div>
 
   <div class="nav">
-    <button class="active" onclick="navTab(this)"><span>🏠</span>Home</button>
-    <button onclick="navTab(this); addFriend()"><span>👥</span>Friends</button>
-    <button onclick="navTab(this); generateVpn()"><span>🗄️</span>VPN</button>
-    <button onclick="navTab(this)"><span>👤</span>Profile</button>
+    <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
+    <button onclick="switchTab('friends', this)"><span>👥</span>Friends</button>
+    <button onclick="switchTab('vpn', this)"><span>🗄️</span>VPN</button>
+    <button onclick="switchTab('profile', this)"><span>👤</span>Profile</button>
   </div>
 </div>
 
 <script>
-  // ONLY SUPABASE ADDED - NOTHING ELSE ADDED
   // REMINDER: SEBGBX Admin = Personal VPS only, No money, Manual lend, Friend need just app + code
   const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  function navTab(btn){ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+  // ===== TABS API JS =====
+  function switchTab(tab, btn){
+    document.querySelectorAll('.tab-section').forEach(s=>s.classList.add('hidden'));
+    const el = document.getElementById('tab-'+tab);
+    if(el) el.classList.remove('hidden');
+    if(btn){
+      document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    if(tab==='friends' || tab==='home') loadFriends();
+    if(tab==='vpn') loadVpns();
+  }
+  // old name still work
+  function navTab(btn, tab){ switchTab(tab || 'home', btn); }
+
+  function friendHTML(f){
+    const isConn = f.status==='Connected';
+    const isOff = f.status==='Offline';
+    const tag = isConn ? 's-green' : isOff ? 's-grey' : 's-red';
+    const dot = isConn ? 'i-green' : isOff ? 'i-grey' : 'i-red';
+    const avatar = isConn ? 'f-tobi' : isOff ? 'f-ada' : 'f-musa';
+    const btnC = isConn ? 'd-pink' : 'd-dark';
+    const letter = (f.name||'?').charAt(0).toUpperCase();
+    return `<div class="friend" data-name="${f.name}">
+      <div class="f-avatar ${avatar}">${letter}<i class="${dot}"></i></div>
+      <div class="f-info"><b>${f.name}</b><span class="${tag}">● ${f.status}</span><p>${f.data_used||'0 GB'} used${f.code ? ' • '+f.code : ''}</p></div>
+      <button class="disconnect ${btnC}" onclick="disconnectFriend(this,'${f.name}')">Disconnect</button>
+    </div>`;
+  }
+
+  function demoFriends(){
+    return [
+      {name:'Tobi', status:'Connected', data_used:'12.4 GB', code:''},
+      {name:'Ada', status:'Offline', data_used:'8.1 GB', code:''},
+      {name:'Musa', status:'Expired', data_used:'24.5 GB', code:''},
+    ];
+  }
+
+  async function loadFriends(){
+    let data = null;
+    try{
+      const res = await supabaseClient.from('friends').select('*').order('created_at',{ascending:false});
+      data = res.data;
+    }catch(e){}
+    if(!data || data.length===0) data = demoFriends();
+    const html = data.map(friendHTML).join('');
+    const homeEl = document.getElementById('friendsListHome');
+    const listEl = document.getElementById('friendsList');
+    if(homeEl) homeEl.innerHTML = html;
+    if(listEl) listEl.innerHTML = html;
+    const active = data.filter(f=>f.status==='Connected').length;
+    const countEl = document.getElementById('activeCount');
+    if(countEl) countEl.textContent = active;
+    const bar = document.getElementById('dataBar');
+    if(bar) bar.style.width = Math.min(100, active*15 + 30) + '%';
+  }
 
   async function addFriend(){
     const name = prompt("Friend name? e.g Tobi");
     if(!name) return;
     const code = "SEBGBX-" + name.toUpperCase().replace(/\s/g,'') + "-" + Math.floor(1000+Math.random()*9000);
-    // Save to Supabase - friends table
     try{ await supabaseClient.from('friends').insert([{ name: name, code: code, status: 'Connected', data_used: '0 GB' }]); }catch(e){}
     alert("✅ Friend Added!\n\nName: " + name + "\nCode: " + code + "\n\nSend this code to " + name + " for WhatsApp manually.");
-    location.reload();
+    loadFriends();
   }
 
   async function generateVpn(){
     const code = "SEBGBX-VPN-" + Math.floor(1000+Math.random()*9000);
     try{ await supabaseClient.from('friends').insert([{ name: 'VPN', code: code, status: 'Connected', data_used: '0 GB' }]); }catch(e){}
     alert("⚡ VPN Generated!\n\n" + code + "\n\nCopy am, send am to friend for WhatsApp manually.");
+    loadVpns();
+    loadFriends();
+  }
+
+  async function loadVpns(){
+    const el = document.getElementById('vpnList');
+    if(!el) return;
+    let data = null;
+    try{ const res = await supabaseClient.from('friends').select('*').eq('name','VPN').order('created_at',{ascending:false}); data = res.data; }catch(e){}
+    if(!data || data.length===0){
+      el.innerHTML = `<div class="vpn-box"><b>⚡ No VPN yet</b><p>Tap Generate VPN to create one.</p><button class="copy-btn" onclick="generateVpn()">Generate VPN</button></div>`;
+      return;
+    }
+    el.innerHTML = data.map(v=>`<div class="vpn-box"><b>⚡ ${v.code}</b><p>Status: ${v.status} • ${v.data_used||'0 GB'}</p><button class="copy-btn" onclick="navigator.clipboard.writeText('${v.code}'); alert('Copied!')">Copy Code</button></div>`).join('');
   }
 
   async function disconnectFriend(btn, name){
@@ -161,18 +233,11 @@
     try{ await supabaseClient.from('friends').update({ status: 'Offline' }).eq('name', name); }catch(e){}
     btn.closest('.friend').style.opacity = "0.4";
     alert("🔴 " + name + " disconnected.");
+    loadFriends();
   }
 
-  // Load friends from Supabase - if table get data, e go replace the 3 demo friends
-  async function loadFriends(){
-    try{
-      const { data } = await supabaseClient.from('friends').select('*').order('created_at',{ascending:false});
-      if(data && data.length > 0){
-        document.getElementById('activeCount').textContent = data.filter(f=>f.status==='Connected').length;
-      }
-    }catch(e){}
-  }
   loadFriends();
+  loadVpns();
 </script>
 </body>
-  </html>
+     </html>
