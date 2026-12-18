@@ -35,7 +35,7 @@
   .vps-stat b span{ font-size:12px; font-weight:600; opacity:.8 }
   .vps-stat p{ font-size:11px; opacity:.85; margin-top:2px }
   .bar{ height:6px; background:rgba(255,255,255,.25); border-radius:10px; margin-top:8px; overflow:hidden }
-  .bar i{ display:block; height:100%; width:45%; background:white; border-radius:10px }
+  .bar i{ display:block; height:100%; width:0%; background:white; border-radius:10px }
   .actions-card{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:22px; padding:10px; margin-top:16px; box-shadow:0 10px 30px rgba(168,85,247,.35) }
   .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
   .action{ background:white; border-radius:16px; padding:18px 14px; cursor:pointer; border:none; text-align:left; color:#1A0B2E }
@@ -66,7 +66,6 @@
   .nav button{ background:none; border:none; color:#8B7FD1; font-size:11px; font-weight:700; display:flex; flex-direction:column; gap:4px; align-items:center; cursor:pointer }
   .nav button.active{ color:#F472B6 }
   .nav button span{ font-size:22px }
-  /* TABS API - hide/show only, no design change */
   .tab-section{ position:relative; z-index:1 }
   .tab-section.hidden{ display:none }
   .vpn-box{ background:#221243; border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:16px; margin-bottom:12px }
@@ -86,13 +85,13 @@
   <!-- ===== TAB: HOME ===== -->
   <div id="tab-home" class="tab-section">
     <div class="vps">
-      <div class="vps-head"><small>VPS STATUS</small><span class="vps-on">🟢 VPS ON</span></div>
-      <h2><span>🗄️</span> Online</h2>
-      <p>📍 Lagos • NG-01</p>
+      <div class="vps-head"><small>VPS STATUS</small><span class="vps-on" id="vpsBadge">🟢 VPS ON</span></div>
+      <h2><span>🗄️</span> <span id="vpsStatusText" style="background:none;width:auto;height:auto;border-radius:0;padding:0">Online</span></h2>
+      <p id="vpsLocation">📍 Lagos • NG-01</p>
       <div class="vps-stats">
-        <div class="vps-stat"><small>👥 Active Friends</small><b id="activeCount">3</b><p></p></div>
-        <div class="vps-stat"><small>🗄️ Data Used</small><b>45GB <span>/ 100GB</span></b><div class="bar"><i id="dataBar"></i></div></div>
-        <div class="vps-stat"><small>🕐 Uptime</small><b>12 <span>days</span></b><p>99.9% stable</p></div>
+        <div class="vps-stat"><small>👥 Active Friends</small><b id="activeCount">0</b><p></p></div>
+        <div class="vps-stat"><small>🗄️ Data Used</small><b id="vpsData">0GB <span>/ 10TB</span></b><div class="bar"><i id="dataBar"></i></div></div>
+        <div class="vps-stat"><small>🕐 Uptime</small><b id="vpsUptime">0 <span>days</span></b><p id="vpsUptimePercent">99.9% stable</p></div>
       </div>
     </div>
     <div class="actions-card">
@@ -137,12 +136,10 @@
 </div>
 
 <script>
-  // REMINDER: SEBGBX Admin = Personal VPS only, No money, Manual lend, Friend need just app + code
   const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  // ===== TABS API JS =====
   function switchTab(tab, btn){
     document.querySelectorAll('.tab-section').forEach(s=>s.classList.add('hidden'));
     const el = document.getElementById('tab-'+tab);
@@ -153,9 +150,37 @@
     }
     if(tab==='friends' || tab==='home') loadFriends();
     if(tab==='vpn') loadVpns();
+    if(tab==='home') loadVpsStatus();
   }
-  // old name still work
   function navTab(btn, tab){ switchTab(tab || 'home', btn); }
+
+  // ===== VPS STATUS FROM SUPABASE ONLY - NEW =====
+  async function loadVpsStatus(){
+    try{
+      const { data, error } = await supabaseClient.from('vps_status').select('*').eq('id',1).single();
+      if(error || !data) return;
+      const statusEl = document.getElementById('vpsStatusText');
+      if(statusEl) statusEl.textContent = data.status || 'Online';
+      const badge = document.getElementById('vpsBadge');
+      if(badge) badge.textContent = (data.status === 'Online' ? '🟢 VPS ON' : '🔴 VPS OFF');
+      const loc = document.getElementById('vpsLocation');
+      if(loc) loc.textContent = '📍 ' + (data.location || 'Lagos • NG-01');
+      const used = data.data_used_gb || 0;
+      const total = data.data_total_gb || 10240;
+      const dataEl = document.getElementById('vpsData');
+      if(dataEl){
+        const totalLabel = total >= 1024 ? (total/1024).toFixed(0) + 'TB' : total + 'GB';
+        const usedLabel = used >= 1024 ? (used/1024).toFixed(1) + 'TB' : used + 'GB';
+        dataEl.innerHTML = usedLabel + ' <span>/ ' + totalLabel + '</span>';
+      }
+      const bar = document.getElementById('dataBar');
+      if(bar) bar.style.width = Math.min(100, (used/total)*100) + '%';
+      const up = document.getElementById('vpsUptime');
+      if(up) up.innerHTML = (data.uptime_days || 0) + ' <span>days</span>';
+      const upp = document.getElementById('vpsUptimePercent');
+      if(upp) upp.textContent = data.uptime_percent || '99.9% stable';
+    }catch(e){}
+  }
 
   function friendHTML(f){
     const isConn = f.status==='Connected';
@@ -195,8 +220,6 @@
     const active = data.filter(f=>f.status==='Connected').length;
     const countEl = document.getElementById('activeCount');
     if(countEl) countEl.textContent = active;
-    const bar = document.getElementById('dataBar');
-    if(bar) bar.style.width = Math.min(100, active*15 + 30) + '%';
   }
 
   async function addFriend(){
@@ -238,6 +261,7 @@
 
   loadFriends();
   loadVpns();
+  loadVpsStatus();
 </script>
 </body>
-     </html>
+                                           </html>
