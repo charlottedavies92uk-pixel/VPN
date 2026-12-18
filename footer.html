@@ -32,10 +32,11 @@
   .status-box p{font-size:13px;opacity:.95;margin-top:6px}
   .status-row{display:flex;justify-content:space-between;margin-top:16px;padding-top:14px;border-top:1px solid rgba(255,255,255,.25);font-size:13px}
   .status-row b{font-size:15px}
-  .bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:12px;overflow:hidden}
+  .bar{height:10px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:12px;overflow:hidden}
   .bar i{display:block;height:100%;background:white;border-radius:10px;width:0%;transition:width .5s}
   .note{position:relative;z-index:1;text-align:center;font-size:11px;color:#A99FD1;margin-top:18px;line-height:1.6}
   .error{color:#FF8FA3;font-size:12px;text-align:center;margin-top:10px;min-height:16px}
+  .expiry{position:relative;z-index:1;background:#221243;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:14px;font-size:12px;color:#C4B5FD;text-align:center;display:none}
 </style>
 </head>
 <body>
@@ -64,9 +65,11 @@
     <p id="dataPercentText" style="font-size:11px;margin-top:8px">0% used</p>
     <div class="status-row"><span>Code</span><b id="codeShowText">-</b></div>
     <div class="status-row"><span>Status</span><b id="statusText">Connected</b></div>
+    <div class="status-row"><span>Code Expiry</span><b id="expiryText">-</b></div>
     <button class="btn btn-disconnect" onclick="disconnectMe()">Disconnect</button>
   </div>
-  <p class="note">Personal VPS only • No money • Manual lend<br>Only Admin fit give code. No share your code.<br>One code = One username.</p>
+  <div class="expiry" id="expiryBox"></div>
+  <p class="note">Personal VPS only • No money • Manual lend<br>Only Admin fit give code. No share your code.<br>One code = One username.<br>Code go die when MB finish OR 30 days reach — whichever first.</p>
 </div>
 <script>
   var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
@@ -74,6 +77,7 @@
   function H(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json","Prefer":"return=representation"}}
   function getDeviceId(){ var id=localStorage.getItem('sebgbx_device_id'); if(!id){ id='dev-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36); localStorage.setItem('sebgbx_device_id',id);} return id; }
   function showError(m){document.getElementById('errorText').textContent=m;}
+  function expiryInfo(created){ if(!created) return {txt:"No expiry",left:30,expired:false}; var d=new Date(created); d.setDate(d.getDate()+30); var now=new Date(); var diff=Math.ceil((d-now)/(1000*60*60*24)); return {txt: diff<0?"Expired":diff+" days left • "+d.toLocaleDateString('en-NG',{day:'numeric',month:'short'}), left:diff, expired:diff<0}; }
   async function sbGet(table,query){ var r=await fetch(SB_URL+"/rest/v1/"+table+"?"+query,{headers:H()}); if(!r.ok) throw new Error(await r.text()); return await r.json(); }
   async function sbPost(table,body){ var r=await fetch(SB_URL+"/rest/v1/"+table,{method:"POST",headers:H(),body:JSON.stringify(body)}); if(!r.ok) throw new Error(await r.text()); return await r.json(); }
   async function loadAnn(){
@@ -106,15 +110,20 @@
       if(!codeRow){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ Invalid Code."); return; }
       if((codeRow.username||"").toLowerCase()!==username){ await sbPost('login_attempts',{username:username,code_tried:code,success:false}); showError("❌ This code no be for you. E belong to @"+codeRow.username); return; }
       if(codeRow.is_active===false){ showError("🔴 This code don expire / blocked. Ask Admin."); return; }
-      if((Number(codeRow.gb_used||0)) >= (Number(codeRow.gb_total||0))){ showError("🔴 Your data don finish. Buy new one."); return; }
+      var exp=expiryInfo(codeRow.created_at);
+      if(exp.expired){ showError("🔴 This code don expire (30 days don pass). Ask Admin for new code."); return; }
+      if((Number(codeRow.gb_used||0)) >= (Number(codeRow.gb_total||0))){ showError("🔴 Your data don finish. Ask Admin for +GB."); return; }
       var deviceId=getDeviceId();
       await sbPost('devices',{username:username,device_id:deviceId,last_seen:new Date().toISOString()});
       await sbPost('login_attempts',{username:username,code_tried:code,success:true});
       localStorage.setItem('sebgbx_username',username); localStorage.setItem('sebgbx_code',code);
       document.getElementById('loginCard').style.display='none';
       document.getElementById('connectedBox').style.display='block';
+      document.getElementById('expiryBox').style.display='block';
+      document.getElementById('expiryBox').textContent="⏰ Your code: "+exp.txt+" • MB go kill am if e finish first.";
       document.getElementById('friendNameText').textContent='Welcome, '+username;
       document.getElementById('codeShowText').textContent=code.slice(0,12)+'...';
+      document.getElementById('expiryText').textContent=exp.txt;
       var used=Number(codeRow.gb_used||0); var total=Number(codeRow.gb_total||0);
       var remain=Math.max(total-used,0); var pct=total>0?(used/total*100):0;
       document.getElementById('dataUsedText').textContent=used.toFixed(2)+'GB / '+total+'GB';
@@ -127,6 +136,7 @@
   function disconnectMe(){
     localStorage.removeItem('sebgbx_code');
     document.getElementById('connectedBox').style.display='none';
+    document.getElementById('expiryBox').style.display='none';
     document.getElementById('loginCard').style.display='block';
     document.getElementById('codeInput').value="";
     showError(""); alert("🔴 Disconnected");
@@ -139,4 +149,4 @@
   };
 </script>
 </body>
-                                                                            </html>
+</html>
