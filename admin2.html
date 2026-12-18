@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>ADMIN TEST</title>
+<style>body{background:#1A0B2E;color:white;font-family:Arial;padding:16px;text-align:center}.vps{background:linear-gradient(135deg,#FF2D95,#A855F7);padding:18px;border-radius:22px}button{padding:14px;border-radius:14px;border:none;font-weight:900;margin:6px}.nav{position:fixed;bottom:0;left:0;right:0;background:#1E1245;display:grid;grid-template-columns:repeat(4,1fr);padding:10px}.nav button{background:none;color:white}.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center}.modal-bg.show{display:flex}.modal{background:white;color:black;padding:20px;border-radius:20px;width:90%}.tab{display:none}.tab.show{display:block}</style>
+</head><body>
+<div class="vps"><h2>SEBGBX ADMIN TEST</h2><p id="jsStatus">JS NOT LOADED</p></div>
+<button onclick="openAdd()">💖 Add Friend</button>
+<button onclick="loadFriends()">🔄 Refresh</button>
+<div id="tab-home" class="tab show"><h3>HOME TAB</h3><p>Friends List here</p></div>
+<div id="tab-friends" class="tab"><h3>FRIENDS TAB</h3><p>All friends here</p></div>
+<div id="tab-vpn" class="tab"><h3>SECURITY TAB</h3><p>Security info</p></div>
+<div id="tab-profile" class="tab"><h3>PROFILE TAB</h3><p>Admin profile</p></div>
+<div id="addModal" class="modal-bg"><div class="modal"><h3>Add Friend Modal</h3><p>✅ MODAL OPEN!</p><input placeholder="username" style="width:100%;padding:12px;margin-top:10px"><br><button onclick="createFriend()" style="background:#1A0B2E;color:white;width:100%;margin-top:10px">⚡ Create User + Long Code</button><br><button onclick="closeAdd()" style="width:100%">Cancel</button></div></div>
+<div class="nav"><button onclick="switchTab('home',this)">🏠 Home</button><button onclick="switchTab('friends',this)">👥 Friends</button><button onclick="switchTab('vpn',this)">🔒 Security</button><button onclick="switchTab('profile',this)">👤 Profile</button></div>
+<script>
+document.getElementById('jsStatus').textContent="✅ JS LOADED "+new Date().toLocaleTimeString();
+function openAdd(){ document.getElementById('addModal').classList.add('show'); }
+function closeAdd(){ document.getElementById('addModal').classList.remove('show'); }
+function createFriend(){ alert("✅ CREATE BUTTON WORK! Now we go add Supabase"); closeAdd(); }
+function switchTab(t,btn){ document.querySelectorAll('.tab').forEach(function(s){ s.classList.remove('show'); }); document.getElementById('tab-'+t).classList.add('show'); }
+function loadFriends(){ alert("✅ REFRESH WORK!"); }
+</script>
+</body></html>
