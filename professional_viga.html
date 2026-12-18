@@ -27,9 +27,13 @@
   .vps-on{ background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.4); color:white; font-size:11px; font-weight:800; padding:6px 12px; border-radius:20px }
   .vps h2{ font-size:32px; margin:12px 0 2px; display:flex; align-items:center; gap:10px }
   .vps p{ font-size:13px; opacity:.95 }
-  .vps-stats{ display:grid; grid-template-columns:1fr 1.2fr 1fr; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.25) }
+  .vps-stats{ display:grid; grid-template-columns:1fr 1.4fr 1fr; gap:12px; margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,.25) }
   .vps-stat small{ font-size:11px; opacity:.85 }
   .vps-stat b{ font-size:22px; display:block; margin-top:4px }
+  .vps-stat b span{ font-size:12px; opacity:.8; font-weight:600 }
+  .vps-stat p{ font-size:11px; margin-top:4px; opacity:.9 }
+  .bar{ height:8px; background:rgba(255,255,255,.3); border-radius:10px; margin-top:8px; overflow:hidden }
+  .bar i{ display:block; height:100%; background:white; border-radius:10px; width:0%; transition:width .5s }
   .actions-card{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:22px; padding:10px; margin-top:16px }
   .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
   .action{ background:white; border-radius:16px; padding:18px 14px; cursor:pointer; border:none; text-align:left; color:#1A0B2E }
@@ -98,11 +102,10 @@
 </script>
 </head>
 <body>
-
 <div id="addModal" class="modal-bg">
   <div class="modal">
     <h3>💖 Add Friend (Secured)</h3>
-    <p>Username must be unique. If e exist, e go show error.</p>
+    <p>Username must be unique. If Ada don exist, use ada + phone last 3 digits e.g ada885.</p>
     <span class="form-label">USERNAME (small letter, no space)</span>
     <input id="addName" class="form-input" placeholder="e.g ada">
     <span class="form-label">PHONE NUMBER</span>
@@ -115,7 +118,6 @@
     <p style="font-size:11px;margin-top:10px">If user already exist, use RESEND for that user for Friends List — e go kill old code, give new one.</p>
   </div>
 </div>
-
 <div id="codeModal" class="modal-bg" onclick="if(event.target===this) closeCodeModal()">
   <div class="modal">
     <div class="check">✅</div>
@@ -131,7 +133,6 @@
     <button class="modal-btn btn-close" onclick="closeCodeModal()">Done</button>
   </div>
 </div>
-
 <div class="app">
   <div class="top">
     <div class="logo"><div class="logo-icon">🗄️</div><div><h1>SEB<span>GBX</span></h1><p>Professional Viga • ADMIN</p></div></div>
@@ -143,9 +144,9 @@
       <h2><span>🗄️</span> <span id="vpsStatusText">Online</span></h2>
       <p>📍 Lagos • NG-01 • Secured: Username + Long Code</p>
       <div class="vps-stats">
-        <div class="vps-stat"><small>👥 Active Users</small><b id="activeCount">0</b></div>
-        <div class="vps-stat"><small>🗄️ Codes Active</small><b id="vpsData">0</b></div>
-        <div class="vps-stat"><small>🕐 System</small><b>Secured</b></div>
+        <div class="vps-stat"><small>👥 Active Users</small><b id="activeCount">0</b><p>Friends with code</p></div>
+        <div class="vps-stat"><small>🗄️ VPS Data Used</small><b id="vpsData">0GB <span>/ 10,000GB</span></b><div class="bar"><i id="dataBar"></i></div><p id="vpsRemainText">Remain: 10,000GB • Given: 0GB</p></div>
+        <div class="vps-stat"><small>🕐 System</small><b>Secured</b><p>Oracle Cloud</p></div>
       </div>
     </div>
     <div class="actions-card">
@@ -163,18 +164,15 @@
   </div>
   <div id="tab-vpn" class="tab-section hidden">
     <div class="list-head"><h3>How Security Work</h3></div>
-    <div class="vpn-box"><b>🔒 1. Username must be unique</b><p>If you try create 'ada' twice, e go show "Username already exists".</p></div>
-    <div class="vpn-box"><b>🔑 2. Long code, no guess</b><p>Code na 16 random chars, e.g ADA-X7K9-Q2M8-P4Z6-W9L2. Each generate different.</p></div>
-    <div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>When you press Resend for Ada, old code go become is_active=false, only new one go work.</p></div>
-    <div class="vpn-box"><b>👤 4. Code locked to username</b><p>Chidi no fit use Ada code. App go show "This code no be for you".</p></div>
+    <div class="vpn-box"><b>🔒 1. Username must be unique</b><p>If you try create 'ada' twice, e go show "Username already exists". Use ada885.</p></div>
+    <div class="vpn-box"><b>🔑 2. Long code, no guess</b><p>Code na 16 random chars, e.g ADA-X7K9-Q2M8-P4Z6-W9L2.</p></div>
+    <div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>When you press Resend, old code go become is_active=false.</p></div>
+    <div class="vpn-box"><b>👤 4. Code locked to username</b><p>Chidi no fit use Ada code.</p></div>
+    <div class="vpn-box"><b>🗄️ 5. VPS = 10,000GB</b><p>Oracle Free give 10TB/month. Admin card show Used / Remain from all friends gb_used.</p></div>
   </div>
   <div id="tab-profile" class="tab-section hidden">
     <div class="list-head"><h3>Profile</h3></div>
-    <div class="profile-box">
-      <div class="big-cat">🐱</div>
-      <h3>Professional Viga (Admin)</h3>
-      <p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud<br>Tables: users + codes + devices</p>
-    </div>
+    <div class="profile-box"><div class="big-cat">🐱</div><h3>Professional Viga (Admin)</h3><p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud<br>Tables: users + codes + devices</p></div>
   </div>
   <div class="nav">
     <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
@@ -183,20 +181,15 @@
     <button onclick="switchTab('profile', this)"><span>👤</span>Profile</button>
   </div>
 </div>
-
 <script>
   var supabaseClient = null;
-  try{
-    supabaseClient = supabase.createClient("https://wrppacsxotxnskfubfbm.supabase.co", "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc");
-  }catch(e){ supabaseClient = null; }
-
-  // Escape for HTML
+  try{ supabaseClient = supabase.createClient("https://wrppacsxotxnskfubfbm.supabase.co", "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc"); }catch(e){ supabaseClient = null; }
   function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
   function friendHTML(u){
     var code = u.active_code || null;
-    var used = code ? (code.gb_used || 0) : 0;
-    var limit = code ? (code.gb_total || 0) : 0;
+    var used = code ? (Number(code.gb_used||0)) : 0;
+    var limit = code ? (Number(code.gb_total||0)) : 0;
+    var remain = Math.max(limit - used, 0);
     var status = code && code.is_active ? 'Connected' : 'Offline';
     if(code && used >= limit && limit > 0) status = 'Expired';
     var tag = status==='Connected'?'s-green':status==='Offline'?'s-grey':'s-red';
@@ -207,15 +200,24 @@
     return '<div class="friend"><div class="f-avatar '+avatar+'">'+letter+'<i class="'+dot+'"></i></div>'
       + '<div class="f-info"><b>@'+esc(u.username)+'</b><span class="'+tag+'">● '+status+'</span>'
       + '<p>'+esc(u.phone||'')+'</p>'
-      + '<p>'+used+'GB / '+limit+'GB • '+esc(codeText)+'</p>'
+      + '<p>Used: '+used.toFixed(2)+'GB / '+limit+'GB • Remain: '+remain.toFixed(2)+'GB</p>'
+      + '<p>'+esc(codeText)+'</p>'
       + (code ? '<button class="copy-mini" onclick="copyCode(\''+esc(code.code)+'\')">📋 Copy Code</button>' : '')
       + '<button class="resend-mini" onclick="resendCode(\''+esc(u.username)+'\', '+(code ? code.gb_total : 5)+', \''+esc(u.phone||'')+'\')">♻️ Resend New Code (Old go die)</button>'
       + '</div>'
       + '<button class="disconnect '+(status==='Connected'?'d-pink':'d-dark')+'" onclick="disconnectFriend(\''+esc(u.username)+'\')">Disconnect</button></div>';
   }
-
   function copyCode(c){ try{ navigator.clipboard.writeText(c); }catch(e){} alert("✅ Copied: "+c); }
-
+  function updateVPSCard(codes){
+    var totalUsed = 0, totalGiven = 0;
+    codes.forEach(function(c){ totalUsed += Number(c.gb_used||0); totalGiven += Number(c.gb_total||0); });
+    var VPS_TOTAL = 10000;
+    var remain = Math.max(VPS_TOTAL - totalUsed, 0);
+    var pct = Math.min((totalUsed / VPS_TOTAL) * 100, 100);
+    document.getElementById('vpsData').innerHTML = totalUsed.toFixed(2) + 'GB <span>/ 10,000GB</span>';
+    document.getElementById('vpsRemainText').textContent = 'Remain: ' + remain.toFixed(2) + 'GB • Given: ' + totalGiven + 'GB';
+    document.getElementById('dataBar').style.width = pct + '%';
+  }
   async function loadFriends(){
     if(!supabaseClient) return;
     try{
@@ -223,43 +225,19 @@
       var users = ru.data || [];
       var rc = await supabaseClient.from('codes').select('*').eq('is_active', true).order('created_at',{ascending:false});
       var codes = rc.data || [];
-      var map = {};
-      codes.forEach(function(c){ if(!map[c.username]) map[c.username] = c; });
+      updateVPSCard(codes);
+      var map = {}; codes.forEach(function(c){ if(!map[c.username]) map[c.username] = c; });
       var data = users.map(function(u){ return { ...u, active_code: map[u.username] || null }; });
       if(!data.length){
         var e='<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No users yet.<br>Tap Add Friend</div>';
         document.getElementById('friendsListHome').innerHTML=e; document.getElementById('friendsList').innerHTML=e;
-        document.getElementById('activeCount').textContent=0; document.getElementById('vpsData').textContent=0; return;
+        document.getElementById('activeCount').textContent=0; return;
       }
       var h=data.map(friendHTML).join('');
       document.getElementById('friendsListHome').innerHTML=h; document.getElementById('friendsList').innerHTML=h;
       document.getElementById('activeCount').textContent=data.filter(function(u){ return u.active_code; }).length;
-      document.getElementById('vpsData').textContent=codes.length;
     }catch(e){ console.log(e); }
   }
-
-  async function createFriend(){
-    var username = document.getElementById('addName').value.trim().toLowerCase().replace(/\s/g,'_');
-    var phone = document.getElementById('addPhone').value.trim();
-    var limit = parseInt(document.getElementById('addGB').value) || 5;
-    var errEl = document.getElementById('addError');
-    errEl.textContent = "";
-    if(!username || username.length < 3){ errEl.textContent = "Username must be at least 3 letters, e.g ada"; return; }
-    if(!phone){ errEl.textContent = "Put phone number first"; return; }
-    if(!supabaseClient){ alert("Supabase no connect"); return; }
-
-    // 1. Check if username already exists
-    var check = await supabaseClient.from('users').select('username').eq('username', username).single();
-    if(check.data){
-      errEl.textContent = "❌ Username already exists — '" + username + "' don already register. Use another username or use Resend for that user.";
-      return;
-    }
-
-    // 2. Create user
-    var ins = await supabaseClient.from('users').insert([{ username: username, phone: phone }]);
-    if(ins.error){
-      // If phone already exist, Supabase go error too
-      if(ins.error.message && ins.error.message.includes('duplicate')){
-        errEl.textContent = "❌ Username or Phone already exists. Use Resend for that user.";
-      } else {
-        errEl.textContent = "❌ " + ins.error.message;
+  function makeLongCode(username, limit){
+    var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    var parts=[]; for(var i=0;i<4;i++){ var p=""; for(var j=0;j<4;j++) p+=chars.charAt(
