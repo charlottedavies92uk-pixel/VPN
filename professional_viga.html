@@ -69,7 +69,6 @@
   .tab-section.hidden{ display:none }
   .vpn-box{ background:#221243; border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:16px; margin-bottom:12px }
   .vpn-box b{ font-size:14px } .vpn-box p{ font-size:12px; color:#A99FD1; margin-top:6px; word-break:break-all }
-  .copy-btn{ background:#FCE7F3; color:#BE185D; border:none; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; margin-top:10px }
   .profile-box{ background:#221243; border-radius:20px; padding:18px; text-align:center }
   .profile-box .big-cat{ font-size:48px } .profile-box h3{ margin-top:8px } .profile-box p{ font-size:12px; color:#A99FD1; margin-top:4px }
   .modal-bg{ position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:9998; display:none; align-items:center; justify-content:center; padding:20px }
@@ -89,17 +88,8 @@
   .form-input{ width:100%; padding:14px; border-radius:14px; border:1px solid #E5E7EB; font-size:15px; margin-top:10px; text-align:center; outline:none }
   .form-label{ font-size:11px; font-weight:800; color:#6B7280; margin-top:12px; display:block; text-align:left }
   .error-text{ color:#EF4444; font-size:12px; margin-top:8px; min-height:16px; }
+  .success-text{ color:#16A34A; font-size:12px; margin-top:8px; min-height:16px; font-weight:700; }
 </style>
-<script>
-  var lastCode = "", lastName = "", lastLimit = 10, lastPhone = "";
-  function openAdd(){ document.getElementById('addModal').classList.add('show'); setTimeout(function(){ document.getElementById('addName').focus(); },100); }
-  function closeAdd(){ document.getElementById('addModal').classList.remove('show'); document.getElementById('addError').textContent=""; }
-  function showCodeModal(name, code, limit){ lastName=name; lastCode=code; lastLimit=limit; document.getElementById('codeModalName').textContent=name.toUpperCase()+" • "+limit+"GB LIMIT"; document.getElementById('codeModalCode').textContent=code; document.getElementById('codeModalSub').textContent="Share this code with "+name+" — Only "+name+" fit use am."; document.getElementById('codeModal').classList.add('show'); }
-  function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
-  function copyModalCode(){ try{ navigator.clipboard.writeText(lastCode); }catch(e){} alert("✅ Copied: "+lastCode); }
-  function shareWhatsApp(){ var t="Hi "+lastName+", your SEBGBX VPN details:\nUsername: "+lastName.toLowerCase()+"\nCode: "+lastCode+" ("+lastLimit+"GB)\n\nOpen SEBGBX app, put username + code to connect. No share am, e be only for you."; window.open("https://wa.me/"+(lastPhone||"")+"?text="+encodeURIComponent(t),"_blank"); }
-  function switchTab(tab, btn){ document.querySelectorAll('.tab-section').forEach(function(s){ s.classList.add('hidden'); }); var el=document.getElementById('tab-'+tab); if(el) el.classList.remove('hidden'); if(btn){ document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active'); } if(window.loadFriends) loadFriends(); }
-</script>
 </head>
 <body>
 <div id="addModal" class="modal-bg">
@@ -111,11 +101,12 @@
     <span class="form-label">PHONE NUMBER</span>
     <input id="addPhone" class="form-input" placeholder="+2348012345678">
     <span class="form-label">GB</span>
-    <input id="addGB" class="form-input" type="number" value="5" placeholder="How many GB?">
+    <input id="addGB" class="form-input" type="number" value="5">
     <div class="error-text" id="addError"></div>
-    <button class="modal-btn btn-copy" onclick="createFriend()">⚡ Create User + Long Code</button>
+    <div class="success-text" id="addSuccess"></div>
+    <button id="createBtn" class="modal-btn btn-copy" onclick="createFriend()">⚡ Create User + Long Code</button>
     <button class="modal-btn btn-close" onclick="closeAdd()">Cancel</button>
-    <p style="font-size:11px;margin-top:10px">If user already exist, use RESEND for that user for Friends List — e go kill old code, give new one.</p>
+    <p style="font-size:11px;margin-top:10px">If user already exist, use RESEND for that user for Friends List.</p>
   </div>
 </div>
 <div id="codeModal" class="modal-bg" onclick="if(event.target===this) closeCodeModal()">
@@ -140,8 +131,8 @@
   </div>
   <div id="tab-home" class="tab-section">
     <div class="vps">
-      <div class="vps-head"><small>VPS STATUS</small><span class="vps-on" id="vpsBadge">🟢 VPS ON</span></div>
-      <h2><span>🗄️</span> <span id="vpsStatusText">Online</span></h2>
+      <div class="vps-head"><small>VPS STATUS</small><span class="vps-on">🟢 VPS ON</span></div>
+      <h2><span>🗄️</span> Online</h2>
       <p>📍 Lagos • NG-01 • Secured: Username + Long Code</p>
       <div class="vps-stats">
         <div class="vps-stat"><small>👥 Active Users</small><b id="activeCount">0</b><p>Friends with code</p></div>
@@ -149,12 +140,10 @@
         <div class="vps-stat"><small>🕐 System</small><b>Secured</b><p>Oracle Cloud</p></div>
       </div>
     </div>
-    <div class="actions-card">
-      <div class="actions">
-        <button class="action" onclick="openAdd()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Create username + code ›</span></button>
-        <button class="action" onclick="loadFriends()"><span class="a-icon a-yellow">🔄</span><b>Refresh</b><span>Reload list</span></button>
-      </div>
-    </div>
+    <div class="actions-card"><div class="actions">
+      <button class="action" onclick="openAdd()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Create username + code ›</span></button>
+      <button class="action" onclick="loadFriends()"><span class="a-icon a-yellow">🔄</span><b>Refresh</b><span>Reload list</span></button>
+    </div></div>
     <div class="list-head"><h3>Friends List</h3><a href="#" onclick="switchTab('friends'); return false;">See all ›</a></div>
     <div class="friends" id="friendsListHome"></div>
   </div>
@@ -164,15 +153,14 @@
   </div>
   <div id="tab-vpn" class="tab-section hidden">
     <div class="list-head"><h3>How Security Work</h3></div>
-    <div class="vpn-box"><b>🔒 1. Username must be unique</b><p>If you try create 'ada' twice, e go show "Username already exists". Use ada885.</p></div>
-    <div class="vpn-box"><b>🔑 2. Long code, no guess</b><p>Code na 16 random chars, e.g ADA-X7K9-Q2M8-P4Z6-W9L2.</p></div>
-    <div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>When you press Resend, old code go become is_active=false.</p></div>
-    <div class="vpn-box"><b>👤 4. Code locked to username</b><p>Chidi no fit use Ada code.</p></div>
-    <div class="vpn-box"><b>🗄️ 5. VPS = 10,000GB</b><p>Oracle Free give 10TB/month. Admin card show Used / Remain from all friends gb_used.</p></div>
+    <div class="vpn-box"><b>🔒 1. Username must be unique</b><p>If 'ada' exist, use ada885.</p></div>
+    <div class="vpn-box"><b>🔑 2. Long code</b><p>Code na 16 random chars.</p></div>
+    <div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>Old code go become is_active=false.</p></div>
+    <div class="vpn-box"><b>🗄️ 5. VPS = 10,000GB</b><p>Oracle Free give 10TB/month.</p></div>
   </div>
   <div id="tab-profile" class="tab-section hidden">
     <div class="list-head"><h3>Profile</h3></div>
-    <div class="profile-box"><div class="big-cat">🐱</div><h3>Professional Viga (Admin)</h3><p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud<br>Tables: users + codes + devices</p></div>
+    <div class="profile-box"><div class="big-cat">🐱</div><h3>Professional Viga (Admin)</h3><p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud</p></div>
   </div>
   <div class="nav">
     <button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button>
@@ -182,13 +170,21 @@
   </div>
 </div>
 <script>
+  var lastCode = "", lastName = "", lastLimit = 5, lastPhone = "";
   var supabaseClient = null;
-  try{ supabaseClient = supabase.createClient("https://wrppacsxotxnskfubfbm.supabase.co", "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc"); }catch(e){ supabaseClient = null; }
+  try { supabaseClient = supabase.createClient("https://wrppacsxotxnskfubfbm.supabase.co", "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc"); } catch(e){ supabaseClient = null; }
   function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+  function openAdd(){ document.getElementById('addModal').classList.add('show'); setTimeout(function(){ document.getElementById('addName').focus(); },100); }
+  function closeAdd(){ document.getElementById('addModal').classList.remove('show'); document.getElementById('addError').textContent=""; document.getElementById('addSuccess').textContent=""; var b=document.getElementById('createBtn'); if(b){ b.textContent="⚡ Create User + Long Code"; b.disabled=false; } }
+  function showCodeModal(name, code, limit){ lastName=name; lastCode=code; lastLimit=limit; document.getElementById('codeModalName').textContent=name.toUpperCase()+" • "+limit+"GB LIMIT"; document.getElementById('codeModalCode').textContent=code; document.getElementById('codeModalSub').textContent="Share this code with "+name+" — Only "+name+" fit use am."; document.getElementById('codeModal').classList.add('show'); }
+  function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
+  function copyModalCode(){ try{ navigator.clipboard.writeText(lastCode); }catch(e){} alert("✅ Copied: "+lastCode); }
+  function shareWhatsApp(){ var t="Hi "+lastName+", your SEBGBX VPN details:\nUsername: "+lastName.toLowerCase()+"\nCode: "+lastCode+" ("+lastLimit+"GB)\n\nOpen SEBGBX app, put username + code to connect. No share am."; window.open("https://wa.me/"+(lastPhone||"")+"?text="+encodeURIComponent(t),"_blank"); }
+  function switchTab(tab, btn){ document.querySelectorAll('.tab-section').forEach(function(s){ s.classList.add('hidden'); }); var el=document.getElementById('tab-'+tab); if(el) el.classList.remove('hidden'); if(btn){ document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active'); } loadFriends(); }
   function friendHTML(u){
     var code = u.active_code || null;
-    var used = code ? (Number(code.gb_used||0)) : 0;
-    var limit = code ? (Number(code.gb_total||0)) : 0;
+    var used = code ? Number(code.gb_used||0) : 0;
+    var limit = code ? Number(code.gb_total||0) : 0;
     var remain = Math.max(limit - used, 0);
     var status = code && code.is_active ? 'Connected' : 'Offline';
     if(code && used >= limit && limit > 0) status = 'Expired';
@@ -197,47 +193,42 @@
     var avatar = status==='Connected'?'f-tobi':status==='Offline'?'f-ada':'f-musa';
     var letter = (u.username||'?').charAt(0).toUpperCase();
     var codeText = code ? code.code : 'No code yet';
-    return '<div class="friend"><div class="f-avatar '+avatar+'">'+letter+'<i class="'+dot+'"></i></div>'
-      + '<div class="f-info"><b>@'+esc(u.username)+'</b><span class="'+tag+'">● '+status+'</span>'
-      + '<p>'+esc(u.phone||'')+'</p>'
-      + '<p>Used: '+used.toFixed(2)+'GB / '+limit+'GB • Remain: '+remain.toFixed(2)+'GB</p>'
-      + '<p>'+esc(codeText)+'</p>'
-      + (code ? '<button class="copy-mini" onclick="copyCode(\''+esc(code.code)+'\')">📋 Copy Code</button>' : '')
-      + '<button class="resend-mini" onclick="resendCode(\''+esc(u.username)+'\', '+(code ? code.gb_total : 5)+', \''+esc(u.phone||'')+'\')">♻️ Resend New Code (Old go die)</button>'
-      + '</div>'
-      + '<button class="disconnect '+(status==='Connected'?'d-pink':'d-dark')+'" onclick="disconnectFriend(\''+esc(u.username)+'\')">Disconnect</button></div>';
+    return '<div class="friend"><div class="f-avatar '+avatar+'">'+letter+'<i class="'+dot+'"></i></div><div class="f-info"><b>@'+esc(u.username)+'</b><span class="'+tag+'">● '+status+'</span><p>'+esc(u.phone||'')+'</p><p>Used: '+used.toFixed(2)+'GB / '+limit+'GB • Remain: '+remain.toFixed(2)+'GB</p><p>'+esc(codeText)+'</p>'+(code ? '<button class="copy-mini" onclick="copyCode(\''+esc(code.code)+'\')">📋 Copy Code</button>' : '')+'<button class="resend-mini" onclick="resendCode(\''+esc(u.username)+'\', '+(code ? code.gb_total : 5)+', \''+esc(u.phone||'')+'\')">♻️ Resend New Code (Old go die)</button></div><button class="disconnect '+(status==='Connected'?'d-pink':'d-dark')+'" onclick="disconnectFriend(\''+esc(u.username)+'\')">Disconnect</button></div>';
   }
   function copyCode(c){ try{ navigator.clipboard.writeText(c); }catch(e){} alert("✅ Copied: "+c); }
   function updateVPSCard(codes){
-    var totalUsed = 0, totalGiven = 0;
-    codes.forEach(function(c){ totalUsed += Number(c.gb_used||0); totalGiven += Number(c.gb_total||0); });
-    var VPS_TOTAL = 10000;
-    var remain = Math.max(VPS_TOTAL - totalUsed, 0);
-    var pct = Math.min((totalUsed / VPS_TOTAL) * 100, 100);
-    document.getElementById('vpsData').innerHTML = totalUsed.toFixed(2) + 'GB <span>/ 10,000GB</span>';
-    document.getElementById('vpsRemainText').textContent = 'Remain: ' + remain.toFixed(2) + 'GB • Given: ' + totalGiven + 'GB';
-    document.getElementById('dataBar').style.width = pct + '%';
+    var totalUsed=0, totalGiven=0;
+    codes.forEach(function(c){ totalUsed+=Number(c.gb_used||0); totalGiven+=Number(c.gb_total||0); });
+    var VPS_TOTAL=10000; var remain=Math.max(VPS_TOTAL-totalUsed,0); var pct=Math.min((totalUsed/VPS_TOTAL)*100,100);
+    document.getElementById('vpsData').innerHTML=totalUsed.toFixed(2)+'GB <span>/ 10,000GB</span>';
+    document.getElementById('vpsRemainText').textContent='Remain: '+remain.toFixed(2)+'GB • Given: '+totalGiven+'GB';
+    document.getElementById('dataBar').style.width=pct+'%';
   }
   async function loadFriends(){
     if(!supabaseClient) return;
     try{
-      var ru = await supabaseClient.from('users').select('*').order('created_at',{ascending:false});
-      var users = ru.data || [];
-      var rc = await supabaseClient.from('codes').select('*').eq('is_active', true).order('created_at',{ascending:false});
-      var codes = rc.data || [];
+      var ru=await supabaseClient.from('users').select('*').order('created_at',{ascending:false});
+      var users=ru.data||[];
+      var rc=await supabaseClient.from('codes').select('*').eq('is_active',true).order('created_at',{ascending:false});
+      var codes=rc.data||[];
       updateVPSCard(codes);
-      var map = {}; codes.forEach(function(c){ if(!map[c.username]) map[c.username] = c; });
-      var data = users.map(function(u){ return { ...u, active_code: map[u.username] || null }; });
-      if(!data.length){
-        var e='<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No users yet.<br>Tap Add Friend</div>';
-        document.getElementById('friendsListHome').innerHTML=e; document.getElementById('friendsList').innerHTML=e;
-        document.getElementById('activeCount').textContent=0; return;
-      }
+      var map={}; codes.forEach(function(c){ if(!map[c.username]) map[c.username]=c; });
+      var data=users.map(function(u){ return { ...u, active_code: map[u.username]||null }; });
+      if(!data.length){ var e='<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No users yet.<br>Tap Add Friend</div>'; document.getElementById('friendsListHome').innerHTML=e; document.getElementById('friendsList').innerHTML=e; document.getElementById('activeCount').textContent=0; return; }
       var h=data.map(friendHTML).join('');
       document.getElementById('friendsListHome').innerHTML=h; document.getElementById('friendsList').innerHTML=h;
       document.getElementById('activeCount').textContent=data.filter(function(u){ return u.active_code; }).length;
     }catch(e){ console.log(e); }
   }
-  function makeLongCode(username, limit){
-    var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-    var parts=[]; for(var i=0;i<4;i++){ var p=""; for(var j=0;j<4;j++) p+=chars.charAt(
+  function makeLongCode(username){
+    var chars="ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; var parts=[];
+    for(var i=0;i<4;i++){ var p=""; for(var j=0;j<4;j++) p+=chars.charAt(Math.floor(Math.random()*chars.length)); parts.push(p); }
+    return username.toUpperCase().slice(0,5)+"-"+parts.join("-");
+  }
+  async function createFriend(){
+    var btn=document.getElementById('createBtn');
+    var errEl=document.getElementById('addError');
+    var okEl=document.getElementById('addSuccess');
+    errEl.textContent=""; okEl.textContent="";
+    var username=document.getElementById('addName').value.trim().toLowerCase().replace(/\s/g,'_');
+    var phone=document.getElementById('addPhone').valu
