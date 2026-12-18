@@ -21,6 +21,10 @@
   .bar{ height:8px; background:rgba(255,255,255,.3); border-radius:10px; margin-top:8px; overflow:hidden } .bar i{ display:block; height:100%; background:white; width:0%; transition:width .5s }
   .actions-card{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:22px; padding:10px; margin-top:16px }
   .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px } .action{ background:white; border-radius:16px; padding:18px 14px; cursor:pointer; border:none; text-align:left; color:#1A0B2E } .action .a-icon{ width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:14px } .a-pink{ background:#FCE7F3 } .a-yellow{ background:#FEF3C7 } .action b{ font-size:15px; display:block } .action span{ font-size:12px; color:#6B7280; display:block; margin-top:3px }
+  .ann{ position:relative; z-index:1; background:#221243; border:1px solid rgba(255,255,255,.12); border-radius:20px; padding:16px; margin-top:16px }
+  .ann b{ font-size:14px } .ann p{ font-size:12px; color:#C4B5FD; margin-top:6px; line-height:1.5 }
+  .ann input{ width:100%; background:#1A0B2E; border:1px solid rgba(255,255,255,.2); color:#fff; padding:12px; border-radius:12px; margin-top:10px; outline:none; font-size:13px }
+  .ann button{ width:100%; border:none; padding:12px; border-radius:12px; font-weight:900; cursor:pointer; margin-top:8px; background:linear-gradient(90deg,#FF2D95,#A855F7); color:#fff; font-size:13px }
   .list-head{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center; margin:20px 0 12px } .list-head h3{ font-size:18px; font-weight:800 } .list-head a{ color:#C084FC; font-size:13px; font-weight:700; text-decoration:none }
   .friends{ position:relative; z-index:1; background:#221243; border:1px solid rgba(255,255,255,.08); border-radius:20px; padding:6px 14px }
   .friend{ display:flex; align-items:center; gap:12px; padding:14px 0; border-bottom:1px solid rgba(255,255,255,.08) } .friend:last-child{ border-bottom:none }
@@ -63,11 +67,12 @@
 <div class="vps"><div class="vps-head"><small>VPS STATUS</small><span class="vps-on">🟢 VPS ON</span></div><h2>🗄️ Online</h2><p>📍 Lagos • NG-01 • Secured</p>
 <div class="vps-stats"><div class="vps-stat"><small>👥 Active Users</small><b id="activeCount">0</b><p>Friends with code</p></div><div class="vps-stat"><small>🗄️ VPS Data Used</small><b id="vpsData">0GB <span>/ 10,000GB</span></b><div class="bar"><i id="dataBar"></i></div><p id="vpsRemainText">Remain: 10,000GB • Given: 0GB</p></div><div class="vps-stat"><small>🕐 System</small><b>Secured</b><p>Oracle Cloud</p></div></div></div>
 <div class="actions-card"><div class="actions"><button class="action" onclick="openAdd()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Create username + code ›</span></button><button class="action" onclick="loadFriends()"><span class="a-icon a-yellow">🔄</span><b>Refresh</b><span>Reload list</span></button></div></div>
+<div class="ann"><b>📢 Announcement • Expires in 24h</b><p id="annShow">No announcement yet.</p><input id="annInput" placeholder="Type message for all friends e.g. Network go off 10pm..."><button onclick="postAnn()">📢 Post for All Friends</button></div>
 <div class="list-head"><h3>Friends List</h3><a href="#" onclick="switchTab('friends'); return false;">See all ›</a></div>
 <div class="friends" id="friendsListHome"></div>
 </div>
 <div id="tab-friends" class="tab-section hidden"><div class="list-head"><h3>Friends List</h3><a href="#" onclick="openAdd(); return false;">+ Add</a></div><div class="friends" id="friendsList"></div></div>
-<div id="tab-vpn" class="tab-section hidden"><div class="list-head"><h3>How Security Work</h3></div><div class="vpn-box"><b>🔒 1. Username unique</b><p>If 'ada' exist, use ada885.</p></div><div class="vpn-box"><b>🔑 2. Long code</b><p>16 random chars.</p></div><div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>Old code go become inactive.</p></div><div class="vpn-box"><b>🗄️ 5. VPS = 10,000GB</b><p>Oracle Free 10TB/month.</p></div></div>
+<div id="tab-vpn" class="tab-section hidden"><div class="list-head"><h3>How Security Work</h3></div><div class="vpn-box"><b>🔒 1. Username unique</b><p>If 'ada' exist, use ada885.</p></div><div class="vpn-box"><b>🔑 2. Long code</b><p>16 random chars.</p></div><div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>Old code go become inactive.</p></div><div class="vpn-box"><b>📢 4. Announcement = 24h</b><p>Announcement go expire after 24 hours automatically.</p></div><div class="vpn-box"><b>🗄️ 5. VPS = 10,000GB</b><p>Oracle Free 10TB/month.</p></div></div>
 <div id="tab-profile" class="tab-section hidden"><div class="list-head"><h3>Profile</h3></div><div class="profile-box"><div class="big-cat">🐱</div><h3>Professional Viga (Admin)</h3><p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud</p></div></div>
 <div class="nav"><button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button><button onclick="switchTab('friends', this)"><span>👥</span>Friends</button><button onclick="switchTab('vpn', this)"><span>🔒</span>Security</button><button onclick="switchTab('profile', this)"><span>👤</span>Profile</button></div>
 </div>
@@ -93,8 +98,26 @@ function friendHTML(u){
 }
 function copyCode(c){ try{ navigator.clipboard.writeText(c); }catch(e){} alert("✅ Copied: "+c); }
 function updateVPSCard(codes){ var tu=0,tg=0; codes.forEach(function(c){ tu+=Number(c.gb_used||0); tg+=Number(c.gb_total||0); }); var remain=Math.max(10000-tu,0); document.getElementById('vpsData').innerHTML=tu.toFixed(2)+'GB <span>/ 10,000GB</span>'; document.getElementById('vpsRemainText').textContent='Remain: '+remain.toFixed(2)+'GB • Given: '+tg+'GB'; document.getElementById('dataBar').style.width=Math.min((tu/10000)*100,100)+'%'; }
+async function loadAnn(){
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/announcements?select=*&order=created_at.desc&limit=1",{headers:sbHeaders()});
+    var a=await r.json(); if(!a[0]) return;
+    var ageHrs=(Date.now()-new Date(a[0].created_at).getTime())/(1000*60*60);
+    if(ageHrs>24) document.getElementById('annShow').textContent="📢 Latest expired ("+a[0].message+"). Post new one.";
+    else document.getElementById('annShow').textContent="📢 Latest: "+a[0].message+" • ⏰ Expires in "+Math.ceil(24-ageHrs)+"h";
+  }catch(e){}
+}
+async function postAnn(){
+  var m=document.getElementById('annInput').value.trim(); if(!m){alert("Type announcement first");return;}
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/announcements",{method:"POST",headers:sbHeaders(),body:JSON.stringify({message:m})});
+    if(!r.ok) throw new Error(await r.text());
+    document.getElementById('annInput').value=""; alert("📢 Posted for all friends ✅ Expires in 24h"); loadAnn();
+  }catch(e){ alert("❌ "+e.message); }
+}
 async function loadFriends(){
   try{
+    loadAnn();
     var r1=await fetch(SB_URL+"/rest/v1/users?select=*&order=created_at.desc", { headers: sbHeaders() });
     var users=await r1.json(); if(!Array.isArray(users)) users=[];
     var r2=await fetch(SB_URL+"/rest/v1/codes?select=*&is_active=eq.true&order=created_at.desc", { headers: sbHeaders() });
@@ -115,23 +138,4 @@ async function createFriend(){
   var phone=document.getElementById('addPhone').value.trim().replace(/\s/g,'');
   var limit=parseInt(document.getElementById('addGB').value)||5;
   if(!username||username.length<3){ errEl.textContent="Username must be at least 3 letters"; return; }
-  if(!phone){ errEl.textContent="Put phone number first"; return; }
-  if(phone.startsWith('0')) phone='+234'+phone.slice(1); if(!phone.startsWith('+')) phone='+'+phone;
-  if(btn){ btn.textContent="⏳ Creating..."; btn.disabled=true; }
-  try{
-    var chk=await fetch(SB_URL+"/rest/v1/users?select=username&username=eq."+encodeURIComponent(username), { headers: sbHeaders() });
-    var chkJ=await chk.json(); if(Array.isArray(chkJ)&&chkJ.length){ errEl.textContent="❌ Username already exists — try "+username+"885 or use Resend."; btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; return; }
-    var ins=await fetch(SB_URL+"/rest/v1/users", { method:"POST", headers: sbHeaders(), body: JSON.stringify({ username: username, phone: phone }) });
-    if(!ins.ok){ var ej=await ins.json(); errEl.textContent="❌ "+(ej.message||"Insert failed"); btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; return; }
-    lastPhone=phone; var code=makeLongCode(username);
-    var ins2=await fetch(SB_URL+"/rest/v1/codes", { method:"POST", headers: sbHeaders(), body: JSON.stringify({ username: username, code: code, gb_total: limit, gb_used: 0, is_active: true, is_used: false }) });
-    if(!ins2.ok){ var ej2=await ins2.json(); errEl.textContent="❌ Code error: "+(ej2.message||"failed"); btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; return; }
-    closeAdd(); showCodeModal(username, code, limit); loadFriends();
-  }catch(e){ errEl.textContent="❌ "+e.message; btn.textContent="⚡ Create User + Long Code"; btn.disabled=false; }
-}
-async function resendCode(username, limit, phone){
-  if(!confirm("Resend new code for @"+username+"? Old code go die.")) return;
-  lastPhone=phone||""; lastName=username; lastLimit=limit||5;
-  await fetch(SB_URL+"/rest/v1/codes?username=eq."+encodeURIComponent(username)+"&is_active=eq.true", { method:"PATCH", headers: sbHeaders(), body: JSON.stringify({ is_active:false }) });
-  var code=makeLongCode(username);
-  var ins=await fetch(SB_URL+"/rest/v1/codes", { method:"POST", headers: sbHeaders(), body: JSON.stringify({ u
+  if(!phone){ errEl.textContent="Put phone number first"; r
