@@ -9,8 +9,8 @@
   *{ margin:0; padding:0; box-sizing:border-box; font-family:'Poppins', Arial, sans-serif }
   body{ background:#1A0B2E; display:flex; justify-content:center; min-height:100vh }
   .app{ width:100%; max-width:420px; background:linear-gradient(180deg,#2A0A4A 0%,#1A0B2E 40%,#120826 100%); min-height:100vh; padding:16px 18px 95px; color:white; position:relative; overflow:hidden }
-  .app::before{ content:""; position:absolute; width:280px; height:280px; background:#FF2D95; opacity:.18; filter:blur(80px); border-radius:50%; top:-80px; left:-80px }
-  .app::after{ content:""; position:absolute; width:280px; height:280px; background:#7C3AED; opacity:.20; filter:blur(80px); border-radius:50%; bottom:100px; right:-100px }
+  .app::before{ content:""; position:absolute; width:280px; height:280px; background:#FF2D95; opacity:.18; filter:blur(80px); border-radius:50%; top:-80px; left:-80px; pointer-events:none }
+  .app::after{ content:""; position:absolute; width:280px; height:280px; background:#7C3AED; opacity:.20; filter:blur(80px); border-radius:50%; bottom:100px; right:-100px; pointer-events:none }
   .top{ position:relative; z-index:1; display:flex; justify-content:space-between; align-items:center }
   .logo{ display:flex; align-items:center; gap:10px }
   .logo-icon{ width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#FF2D95,#A855F7,#00E5FF); display:flex; align-items:center; justify-content:center; font-size:24px; box-shadow:0 0 20px #FF2D95 }
@@ -22,10 +22,10 @@
   .bell i{ position:absolute; top:2px; right:0; width:9px; height:9px; background:#FF2D95; border-radius:50%; display:block; border:2px solid #1A0B2E }
   .cat{ width:44px; height:44px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; border:2px solid #FF9DE2; overflow:hidden }
   .vps{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95 0%,#A855F7 35%,#6366F1 65%,#3B82F6 100%); border-radius:22px; padding:18px; margin-top:18px; box-shadow:0 15px 35px rgba(255,45,149,.35); overflow:hidden }
-  .vps::after{ content:"☁️"; position:absolute; right:14px; top:48px; font-size:58px; opacity:.95; filter:drop-shadow(0 5px 10px rgba(0,0,0,.2)) }
+  .vps::after{ content:"☁️"; position:absolute; right:14px; top:48px; font-size:58px; opacity:.95; pointer-events:none }
   .vps-head{ display:flex; justify-content:space-between; align-items:center }
   .vps-head small{ font-size:11px; font-weight:800; letter-spacing:2px; opacity:.95 }
-  .vps-on{ background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.4); color:white; font-size:11px; font-weight:800; padding:6px 12px; border-radius:20px; backdrop-filter:blur(5px) }
+  .vps-on{ background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.4); color:white; font-size:11px; font-weight:800; padding:6px 12px; border-radius:20px }
   .vps h2{ font-size:32px; margin:12px 0 2px; display:flex; align-items:center; gap:10px }
   .vps h2 span{ font-size:22px; background:rgba(255,255,255,.22); width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center }
   .vps p{ font-size:13px; opacity:.95 }
@@ -38,7 +38,7 @@
   .bar i{ display:block; height:100%; width:0%; background:white; border-radius:10px }
   .actions-card{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:22px; padding:10px; margin-top:16px; box-shadow:0 10px 30px rgba(168,85,247,.35) }
   .actions{ display:grid; grid-template-columns:1fr 1fr; gap:10px }
-  .action{ background:white; border-radius:16px; padding:18px 14px; cursor:pointer; border:none; text-align:left; color:#1A0B2E }
+  .action{ background:white; border-radius:16px; padding:18px 14px; cursor:pointer; border:none; text-align:left; color:#1A0B2E; position:relative; z-index:2 }
   .action:active{ transform:scale(.97) }
   .action .a-icon{ width:48px; height:48px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:26px; margin-bottom:14px }
   .a-pink{ background:#FCE7F3 } .a-yellow{ background:#FEF3C7 }
@@ -59,7 +59,7 @@
   .f-info span{ font-size:11px; font-weight:800; padding:4px 9px; border-radius:20px; display:inline-block; margin-top:5px }
   .s-green{ background:#14532D; color:#4ADE80 } .s-grey{ background:#374151; color:#D1D5DB } .s-red{ background:#7F1D1D; color:#FCA5A5 }
   .f-info p{ font-size:12px; color:#A99FD1; margin-top:5px; word-break:break-all }
-  .disconnect{ border:none; padding:9px 12px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0 }
+  .disconnect{ border:none; padding:9px 12px; border-radius:20px; font-size:12px; font-weight:800; cursor:pointer; flex-shrink:0; position:relative; z-index:2 }
   .d-pink{ background:#FCE7F3; color:#BE185D } .d-dark{ background:#3B2A5A; color:#A99FD1 }
   .copy-mini{ background:#1A0B2E; color:#C084FC; border:1px solid rgba(255,255,255,.15); padding:7px 10px; border-radius:20px; font-size:11px; font-weight:800; cursor:pointer; margin-top:6px; width:100% }
   .nav{ position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:420px; background:#1E1245; border-top:1px solid rgba(255,255,255,.08); display:grid; grid-template-columns:repeat(4,1fr); padding:10px 0 18px; z-index:10 }
@@ -89,22 +89,31 @@
   .btn-close{ background:#F3F4F6; color:#374151 }
   .form-input{ width:100%; padding:14px; border-radius:14px; border:1px solid #E5E7EB; font-size:15px; margin-top:10px; text-align:center; outline:none }
 </style>
+<script>
+  // BUTTONS FIRST - must work even if Supabase fail
+  var lastCode = "", lastName = "", lastLimit = 10;
+  function openAdd(){ document.getElementById('addModal').classList.add('show'); setTimeout(function(){ document.getElementById('addName').focus(); },100); }
+  function closeAdd(){ document.getElementById('addModal').classList.remove('show'); }
+  function showCodeModal(name, code, limit){ lastName=name; lastCode=code; lastLimit=limit; document.getElementById('codeModalName').textContent=name.toUpperCase()+" • "+limit+"GB LIMIT"; document.getElementById('codeModalCode').textContent=code; document.getElementById('codeModalSub').textContent="Share this code with "+name; document.getElementById('codeModal').classList.add('show'); }
+  function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
+  function copyModalCode(){ try{ navigator.clipboard.writeText(lastCode); }catch(e){} alert("✅ Copied: "+lastCode); }
+  function shareWhatsApp(){ var t="Hi "+lastName+", your SEBGBX VPN code is: "+lastCode+" ("+lastLimit+"GB). Open https://charlottedavies92uk-pixel.github.io/VPN/footer.html and put code to connect."; window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank"); }
+  function switchTab(tab, btn){ document.querySelectorAll('.tab-section').forEach(function(s){ s.classList.add('hidden'); }); var el=document.getElementById('tab-'+tab); if(el) el.classList.remove('hidden'); if(btn){ document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active'); } if(window.loadFriends) loadFriends(); if(window.loadVpns && tab==='vpn') loadVpns(); }
+</script>
 </head>
 <body>
 
-<!-- ADD FRIEND FORM -->
 <div id="addModal" class="modal-bg">
   <div class="modal">
     <h3>💖 Add Friend</h3>
-    <p>Type name + GB, no prompt</p>
+    <p>Type name + GB</p>
     <input id="addName" class="form-input" placeholder="Friend name e.g Ada">
-    <input id="addGB" class="form-input" type="number" value="10" placeholder="How many GB? e.g 10">
+    <input id="addGB" class="form-input" type="number" value="10" placeholder="How many GB?">
     <button class="modal-btn btn-copy" onclick="createFriend()">⚡ Create Friend + Code</button>
-    <button class="modal-btn btn-close" onclick="document.getElementById('addModal').classList.remove('show')">Cancel</button>
+    <button class="modal-btn btn-close" onclick="closeAdd()">Cancel</button>
   </div>
 </div>
 
-<!-- FINE CODE CARD -->
 <div id="codeModal" class="modal-bg" onclick="if(event.target===this) closeCodeModal()">
   <div class="modal">
     <div class="check">✅</div>
@@ -130,10 +139,10 @@
   <div id="tab-home" class="tab-section">
     <div class="vps">
       <div class="vps-head"><small>VPS STATUS</small><span class="vps-on" id="vpsBadge">🟢 VPS ON</span></div>
-      <h2><span>🗄️</span> <span id="vpsStatusText" style="background:none;width:auto;height:auto;border-radius:0;padding:0">Online</span></h2>
+      <h2><span>🗄️</span> <span id="vpsStatusText">Online</span></h2>
       <p id="vpsLocation">📍 Lagos • NG-01</p>
       <div class="vps-stats">
-        <div class="vps-stat"><small>👥 Active Friends</small><b id="activeCount">0</b><p></p></div>
+        <div class="vps-stat"><small>👥 Active Friends</small><b id="activeCount">0</b></div>
         <div class="vps-stat"><small>🗄️ Data Used</small><b id="vpsData">0GB <span>/ 10TB</span></b><div class="bar"><i id="dataBar"></i></div></div>
         <div class="vps-stat"><small>🕐 Uptime</small><b id="vpsUptime">0 <span>days</span></b><p id="vpsUptimePercent">99.9% stable</p></div>
       </div>
@@ -164,7 +173,6 @@
       <div class="big-cat">🐱</div>
       <h3>Professional Viga</h3>
       <p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud</p>
-      <p style="margin-top:12px; color:#fff; font-weight:700">Personal VPS only • Manual lend</p>
     </div>
   </div>
 
@@ -177,138 +185,77 @@
 </div>
 
 <script>
-  const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  // SUPABASE SECOND - if e fail, buttons still work
+  var supabaseClient = null;
+  try{
+    supabaseClient = supabase.createClient("https://wrppacsxotxnskfubfbm.supabase.co", "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc");
+  }catch(e){ supabaseClient = null; }
 
-  let lastCode = "", lastName = "", lastLimit = 10;
-
-  function openAdd(){
-    document.getElementById('addModal').classList.add('show');
-    document.getElementById('addName').focus();
-  }
-
-  function showCodeModal(name, code, limit){
-    lastName = name; lastCode = code; lastLimit = limit;
-    document.getElementById('codeModalName').textContent = name.toUpperCase() + " • " + limit + "GB LIMIT";
-    document.getElementById('codeModalCode').textContent = code;
-    document.getElementById('codeModalSub').textContent = "Share this code with " + name;
-    document.getElementById('codeModal').classList.add('show');
-  }
-
-  function closeCodeModal(){
-    document.getElementById('codeModal').classList.remove('show');
-  }
-
-  function copyModalCode(){
-    navigator.clipboard.writeText(lastCode).then(function(){
-      alert("✅ Copied: " + lastCode);
-    });
-  }
-
-  function shareWhatsApp(){
-    const text = "Hi " + lastName + ", your SEBGBX VPN code is: " + lastCode + " (" + lastLimit + "GB). Open https://charlottedavies92uk-pixel.github.io/VPN/footer.html and put code to connect.";
-    window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
-  }
-
-  function switchTab(tab, btn){
-    document.querySelectorAll('.tab-section').forEach(function(s){ s.classList.add('hidden'); });
-    const el = document.getElementById('tab-' + tab);
-    if(el) el.classList.remove('hidden');
-    if(btn){
-      document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); });
-      btn.classList.add('active');
-    }
-    if(tab === 'friends' || tab === 'home') loadFriends();
-    if(tab === 'vpn') loadVpns();
-    if(tab === 'home') loadVpsStatus();
-  }
-
-  async function loadVpsStatus(){
-    try{
-      const res = await supabaseClient.from('vps_status').select('*').eq('id',1).single();
-      if(res.error || !res.data) return;
-      const data = res.data;
-      document.getElementById('vpsStatusText').textContent = data.status || 'Online';
-      document.getElementById('vpsBadge').textContent = (data.status === 'Online' ? '🟢 VPS ON' : '🔴 VPS OFF');
-      document.getElementById('vpsLocation').textContent = '📍 ' + (data.location || 'Lagos • NG-01');
-      const used = data.data_used_gb || 0;
-      const total = data.data_total_gb || 10240;
-      const totalLabel = total >= 1024 ? (total/1024).toFixed(0) + 'TB' : total + 'GB';
-      const usedLabel = used >= 1024 ? (used/1024).toFixed(1) + 'TB' : used + 'GB';
-      document.getElementById('vpsData').innerHTML = usedLabel + ' <span>/ ' + totalLabel + '</span>';
-      document.getElementById('dataBar').style.width = Math.min(100, (used/total)*100) + '%';
-      document.getElementById('vpsUptime').innerHTML = (data.uptime_days || 0) + ' <span>days</span>';
-      document.getElementById('vpsUptimePercent').textContent = data.uptime_percent || '99.9% stable';
-    }catch(e){}
-  }
-
-  function getLocalFriends(){
-    try{ return JSON.parse(localStorage.getItem('sebgbx_friends') || '[]'); }
-    catch(e){ return []; }
-  }
-
-  function saveLocalFriend(f){
-    const arr = getLocalFriends();
-    arr.unshift(f);
-    localStorage.setItem('sebgbx_friends', JSON.stringify(arr));
-  }
+  function getLocalFriends(){ try{ return JSON.parse(localStorage.getItem('sebgbx_friends')||'[]'); }catch(e){ return []; } }
+  function saveLocalFriend(f){ var a=getLocalFriends(); a.unshift(f); localStorage.setItem('sebgbx_friends', JSON.stringify(a)); }
 
   function friendHTML(f){
-    const used = f.data_used_gb ?? parseFloat(f.data_used) ?? 0;
-    const limit = f.data_limit_gb ?? 10;
-    let status = f.status;
+    var used = f.data_used_gb ?? parseFloat(f.data_used) ?? 0;
+    var limit = f.data_limit_gb ?? 10;
+    var status = f.status;
     if(used >= limit && status === 'Connected') status = 'Expired';
-    const isConn = status === 'Connected';
-    const isOff = status === 'Offline';
-    const tag = isConn ? 's-green' : isOff ? 's-grey' : 's-red';
-    const dot = isConn ? 'i-green' : isOff ? 'i-grey' : 'i-red';
-    const avatar = isConn ? 'f-tobi' : isOff ? 'f-ada' : 'f-musa';
-    const btnC = isConn ? 'd-pink' : 'd-dark';
-    const letter = (f.name || '?').charAt(0).toUpperCase();
-    const idVal = f.id || 0;
-    return '<div class="friend">'
-      + '<div class="f-avatar ' + avatar + '">' + letter + '<i class="' + dot + '"></i></div>'
-      + '<div class="f-info"><b>' + f.name + '</b><span class="' + tag + '">● ' + status + '</span><p>' + used + 'GB / ' + limit + 'GB • ' + (f.code || '') + '</p>'
-      + '<button class="copy-mini" onclick="navigator.clipboard.writeText(\'' + f.code + '\'); alert(\'✅ Copied: ' + f.code + '\')">📋 Copy Code</button></div>'
-      + '<button class="disconnect ' + btnC + '" onclick="disconnectFriend(' + idVal + ',\'' + f.name + '\',\'' + f.code + '\')">Disconnect</button>'
-      + '</div>';
+    var tag = status==='Connected'?'s-green':status==='Offline'?'s-grey':'s-red';
+    var dot = status==='Connected'?'i-green':status==='Offline'?'i-grey':'i-red';
+    var avatar = status==='Connected'?'f-tobi':status==='Offline'?'f-ada':'f-musa';
+    var btnC = status==='Connected'?'d-pink':'d-dark';
+    var letter = (f.name||'?').charAt(0).toUpperCase();
+    return '<div class="friend"><div class="f-avatar '+avatar+'">'+letter+'<i class="'+dot+'"></i></div><div class="f-info"><b>'+f.name+'</b><span class="'+tag+'">● '+status+'</span><p>'+used+'GB / '+limit+'GB • '+(f.code||'')+'</p><button class="copy-mini" onclick="navigator.clipboard.writeText(\''+f.code+'\');alert(\'✅ Copied: '+f.code+'\')">📋 Copy Code</button></div><button class="disconnect '+btnC+'" onclick="disconnectFriend('+ (f.id||0) +',\''+f.name+'\',\''+f.code+'\')">Disconnect</button></div>';
   }
 
   async function loadFriends(){
-    let data = [];
-    try{
-      const res = await supabaseClient.from('friends').select('*').order('created_at', {ascending:false});
-      if(res.data) data = res.data.filter(function(x){ return x.name !== 'VPN'; });
-    }catch(e){ console.log(e); }
-    const local = getLocalFriends().filter(function(x){ return x.name !== 'VPN'; });
-    const seen = new Set(data.map(function(d){ return d.code; }));
-    for(const l of local){ if(!seen.has(l.code)) data.push(l); }
-    if(!data || data.length === 0){
-      const empty = '<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No friends yet.<br>Tap Add Friend to add one.</div>';
-      document.getElementById('friendsListHome').innerHTML = empty;
-      document.getElementById('friendsList').innerHTML = empty;
-      document.getElementById('activeCount').textContent = 0;
-      return;
+    var data = [];
+    if(supabaseClient){
+      try{ var r = await supabaseClient.from('friends').select('*').order('created_at',{ascending:false}); if(r.data) data = r.data.filter(function(x){ return x.name!=='VPN'; }); }catch(e){}
     }
-    for(const f of data){
-      const used = f.data_used_gb ?? 0;
-      const limit = f.data_limit_gb ?? 10;
-      if(used >= limit && f.status === 'Connected' && f.id){
-        supabaseClient.from('friends').update({ status: 'Expired' }).eq('id', f.id).then(function(){});
-        f.status = 'Expired';
-      }
+    var local = getLocalFriends().filter(function(x){ return x.name!=='VPN'; });
+    var seen = new Set(data.map(function(d){ return d.code; }));
+    for(var i=0;i<local.length;i++){ if(!seen.has(local[i].code)) data.push(local[i]); }
+    if(!data.length){
+      var e='<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No friends yet.<br>Tap Add Friend</div>';
+      document.getElementById('friendsListHome').innerHTML=e; document.getElementById('friendsList').innerHTML=e; document.getElementById('activeCount').textContent=0; return;
     }
-    const html = data.map(friendHTML).join('');
-    document.getElementById('friendsListHome').innerHTML = html;
-    document.getElementById('friendsList').innerHTML = html;
-    const active = data.filter(function(f){ return f.status === 'Connected'; }).length;
-    document.getElementById('activeCount').textContent = active;
+    var h=data.map(friendHTML).join('');
+    document.getElementById('friendsListHome').innerHTML=h; document.getElementById('friendsList').innerHTML=h;
+    document.getElementById('activeCount').textContent=data.filter(function(f){ return f.status==='Connected'; }).length;
   }
 
   async function createFriend(){
-    const name = document.getElementById('addName').value.trim();
-    let limit = parseInt(document.getElementById('addGB').value) || 10;
+    var name = document.getElementById('addName').value.trim();
+    var limit = parseInt(document.getElementById('addGB').value) || 10;
     if(!name){ alert("Type friend name first"); return; }
-    const code = "SEBGBX-" + name.toUpperCase().replace(/\s/g,'') + "-" + Math.floor(1000+Math.random()*9000);
-    const newFriend = { name: name, code: code, status: 'Connected', data_use
+    var code = "SEBGBX-" + name.toUpperCase().replace(/\s/g,'') + "-" + Math.floor(1000+Math.random()*9000);
+    var nf = {name:name, code:code, status:'Connected', data_used:'0 GB', data_used_gb:0, data_limit_gb:limit, id:Date.now()};
+    saveLocalFriend(nf);
+    closeAdd();
+    document.getElementById('addName').value=""; document.getElementById('addGB').value="10";
+    if(supabaseClient){
+      try{ var r = await supabaseClient.from('friends').insert([{name:name, code:code, status:'Connected', data_used:'0 GB', data_used_gb:0, data_limit_gb:limit}]); if(r.error){ await supabaseClient.from('friends').insert([{name:name, code:code, status:'Connected', data_used:'0 GB'}]); } }catch(e){}
+    }
+    try{ await navigator.clipboard.writeText(code); }catch(e){}
+    showCodeModal(name, code, limit);
+    loadFriends();
+  }
+
+  async function generateVpn(){
+    var code = "SEBGBX-VPN-" + Math.floor(1000+Math.random()*9000);
+    if(supabaseClient){ try{ await supabaseClient.from('friends').insert([{name:'VPN', code:code, status:'Connected', data_used:'0 GB', data_used_gb:0, data_limit_gb:10}]); }catch(e){} }
+    showCodeModal("VPN", code, 10);
+    loadVpns(); loadFriends();
+  }
+
+  async function loadVpns(){
+    var el=document.getElementById('vpnList'); if(!el) return;
+    var data=[];
+    if(supabaseClient){ try{ var r=await supabaseClient.from('friends').select('*').order('created_at',{ascending:false}); if(r.data) data=r.data.filter(function(x){ return x.name==='VPN'; }); }catch(e){} }
+    if(!data.length){ el.innerHTML='<div class="vpn-box"><b>⚡ No VPN yet</b><p>Tap Generate VPN</p><button class="copy-btn" onclick="generateVpn()">Generate VPN</button></div>'; return; }
+    el.innerHTML=data.map(function(v){ return '<div class="vpn-box"><b>⚡ '+v.code+'</b><p>Status: '+v.status+' • '+(v.data_used_gb||0)+'GB / '+(v.data_limit_gb||10)+'GB</p><button class="copy-btn" onclick="navigator.clipboard.writeText(\''+v.code+'\');alert(\'Copied!\')">📋 Copy Code</button></div>'; }).join('');
+  }
+
+  async function loadVpsStatus(){
+    if(!supabaseClient) return;
+    try{ var r=await supabaseClient.from('vps_status').select('*').eq('id',1).single(); if(r.error||!r.data) return; var d=r.data; document.getElementById('vpsStatusText').te
