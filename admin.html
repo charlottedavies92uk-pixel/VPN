@@ -76,6 +76,18 @@
 </style>
 </head>
 <body>
+<!-- ADMIN LOCK - PRIVATE -->
+<div id="adminLock" style="position:fixed;inset:0;background:#1A0B2E;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="width:100%;max-width:340px;background:#221243;border-radius:22px;padding:24px;text-align:center;color:white">
+    <div style="font-size:40px">🔒</div>
+    <h2 style="margin:10px 0 6px">SEBGBX Admin</h2>
+    <p style="font-size:12px;color:#A99FD1">Private • Only Admin fit enter</p>
+    <input id="adminPassInput" type="password" placeholder="Enter Admin Password" style="width:100%;background:#1A0B2E;border:1px solid rgba(255,255,255,.2);color:white;padding:14px;border-radius:14px;margin-top:16px;text-align:center;font-size:15px;outline:none" onkeydown="if(event.key==='Enter') unlockAdmin()">
+    <button onclick="unlockAdmin()" style="width:100%;border:none;padding:14px;border-radius:14px;background:linear-gradient(135deg,#FF2D95,#A855F7);color:white;font-weight:900;margin-top:12px;cursor:pointer">Unlock Admin</button>
+    <p style="font-size:11px;color:#A99FD1;margin-top:12px">If you no be Admin, go to footer link with your code.</p>
+  </div>
+</div>
+
 <div class="app">
   <div class="top">
     <div class="logo"><div class="logo-icon">🗄️</div><div><h1>SEB<span>GBX</span></h1><p>Personal VPS •</p></div></div>
@@ -126,6 +138,20 @@
   </div>
 </div>
 <script>
+  const ADMIN_PASSWORD = "COLESTERLING@2026";
+  function unlockAdmin(){
+    const v = document.getElementById('adminPassInput').value;
+    if(v === ADMIN_PASSWORD){
+      localStorage.setItem('sebgbx_admin_ok','yes');
+      document.getElementById('adminLock').style.display='none';
+    } else {
+      alert("❌ Wrong Password\n\nYou no be Admin.");
+    }
+  }
+  if(localStorage.getItem('sebgbx_admin_ok')==='yes'){
+    document.getElementById('adminLock').style.display='none';
+  }
+
   const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
   const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -158,7 +184,6 @@
   function friendHTML(f){
     const used = f.data_used_gb ?? parseFloat(f.data_used) ?? 0;
     const limit = f.data_limit_gb ?? 10;
-    // AUTO EXPIRE if data finish
     let status = f.status;
     if(used >= limit && status === 'Connected') status = 'Expired';
     const isConn = status==='Connected';
@@ -180,7 +205,6 @@
       const res = await supabaseClient.from('friends').select('*').neq('name','VPN').order('created_at',{ascending:false});
       data = res.data;
     }catch(e){}
-    // If no real friends yet, show empty message, no fake demo again
     if(!data || data.length===0){
       const empty = `<div style="padding:16px;text-align:center;color:#A99FD1;font-size:13px">No friends yet.<br>Tap Add Friend to add one.</div>`;
       document.getElementById('friendsListHome').innerHTML = empty;
@@ -188,7 +212,6 @@
       document.getElementById('activeCount').textContent = 0;
       return;
     }
-    // Auto-expire check: if used >= limit, update Supabase
     for(const f of data){
       const used = f.data_used_gb ?? 0; const limit = f.data_limit_gb ?? 10;
       if(used >= limit && f.status === 'Connected'){
@@ -239,4 +262,4 @@
   loadFriends(); loadVpns(); loadVpsStatus();
 </script>
 </body>
-      </html>
+                                                 </html>
