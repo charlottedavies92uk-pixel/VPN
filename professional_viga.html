@@ -12,7 +12,7 @@
   .logo{ display:flex; align-items:center; gap:10px }
   .logo-icon{ width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#FF2D95,#A855F7,#00E5FF); display:flex; align-items:center; justify-content:center; font-size:24px }
   .logo h1{ font-size:24px; font-weight:900; line-height:1 } .logo h1 span{ color:#C084FC } .logo p{ font-size:11px; color:#C4B5FD; margin-top:2px }
-  .top-right{ display:flex; align-items:center; gap:12px } .bell{ font-size:24px } .cat{ width:44px; height:44px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; border:2px solid #FF9DE2 }
+  .top-right{ display:flex; align-items:center; gap:8px } .bell{ font-size:24px } .cat{ width:44px; height:44px; border-radius:50%; background:#fff; display:flex; align-items:center; justify-content:center; font-size:26px; border:2px solid #FF9DE2 } .ham{ width:44px; height:44px; border-radius:50%; background:#221243; border:1px solid rgba(255,255,255,.2); color:#fff; font-size:20px; cursor:pointer }
   .vps{ position:relative; z-index:1; background:linear-gradient(135deg,#FF2D95 0%,#A855F7 35%,#6366F1 65%,#3B82F6 100%); border-radius:22px; padding:18px; margin-top:18px }
   .vps-head{ display:flex; justify-content:space-between; align-items:center } .vps-head small{ font-size:11px; font-weight:800; letter-spacing:2px } .vps-on{ background:rgba(255,255,255,.22); border:1px solid rgba(255,255,255,.4); color:white; font-size:11px; font-weight:800; padding:6px 12px; border-radius:20px }
   .vps h2{ font-size:32px; margin:12px 0 2px } .vps p{ font-size:13px; opacity:.95 }
@@ -46,6 +46,11 @@
   .code-card{ background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6); border-radius:16px; padding:16px; margin-top:16px; color:white; text-align:left } .code-card small{ font-size:11px; opacity:.9; font-weight:800 } .code-card b{ font-size:15px; display:block; margin-top:6px; word-break:break-all } .code-card p{ color:white; font-size:12px; margin-top:6px }
   .modal-btn{ width:100%; border:none; padding:14px; border-radius:14px; font-weight:900; cursor:pointer; margin-top:10px; font-size:14px } .btn-copy{ background:#1A0B2E; color:white } .btn-wa{ background:#22C55E; color:white } .btn-close{ background:#F3F4F6; color:#374151 }
   .form-input{ width:100%; padding:14px; border-radius:14px; border:1px solid #E5E7EB; font-size:15px; margin-top:10px; text-align:center; outline:none } .form-label{ font-size:11px; font-weight:800; color:#6B7280; margin-top:12px; display:block; text-align:left } .error-text{ color:#EF4444; font-size:12px; margin-top:8px; min-height:16px; } .success-text{ color:#16A34A; font-size:12px; margin-top:8px; font-weight:700; }
+  .drawer{ position:fixed; top:0; right:-100%; width:88%; max-width:360px; height:100%; background:#1E1245; z-index:9999; transition:right .3s; padding:18px; overflow-y:auto; border-left:1px solid rgba(255,255,255,.15) } .drawer.open{ right:0 } .drawer h3{ font-size:18px } .drawer p{ font-size:12px; color:#A99FD1; margin-top:6px; line-height:1.5 }
+  .key-box{ background:#221243; border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:12px; margin-top:12px } .key-box b{ font-size:12px } .key-box .masked{ background:#1A0B2E; border:1px solid rgba(255,255,255,.15); color:#fff; padding:10px; border-radius:10px; margin-top:8px; font-size:13px; font-weight:700; letter-spacing:.5px; word-break:break-all } .key-box small{ font-size:11px; color:#A99FD1; display:block; margin-top:6px } .key-box input{ width:100%; background:#1A0B2E; border:1px solid rgba(255,255,255,.15); color:#fff; padding:10px; border-radius:10px; margin-top:8px; font-size:12px; outline:none }
+  .kbtn{ width:100%; border:none; padding:10px; border-radius:10px; font-weight:900; cursor:pointer; margin-top:8px; font-size:12px } .k-copy{ background:#FCE7F3; color:#BE185D } .k-regen{ background:#FEF3C7; color:#92400E } .k-off{ background:#FCA5A5; color:#7F1D1D } .k-on{ background:#4ADE80; color:#14532D } .k-gen{ background:#1A0B2E; color:#fff; border:1px solid rgba(255,255,255,.3) }
+  .drawer-close{ width:100%; border:none; padding:12px; border-radius:12px; font-weight:900; cursor:pointer; margin-top:14px; background:#fff; color:#111 }
+  .api-off-banner{ display:none; background:#7F1D1D; color:#fff; text-align:center; padding:10px; border-radius:12px; margin-top:12px; font-size:12px; font-weight:800 }
 </style>
 </head>
 <body>
@@ -65,11 +70,27 @@
 <button class="modal-btn btn-wa" onclick="shareWhatsApp()">💬 Send for WhatsApp</button>
 <button class="modal-btn btn-close" onclick="closeCodeModal()">Done</button>
 </div></div>
+<div id="drawer" class="drawer">
+<h3>🍔 Menu • SEBGBX API</h3><p>Our app go generate 2 keys for future app. Both na <b style="color:#fff">READ DATA ONLY</b> — nobody fit delete your data or harm SEBGBX. Test = fake data, Live/Secret = real data from VPS.</p>
+
+<div class="key-box" style="border-color:#4ADE80"><b>🔌 API MASTER SWITCH</b><div class="masked" id="apiStatusText" style="text-align:center">🟢 API: ON — Test + Live dey work</div><button class="kbtn k-off" id="apiToggleBtn" onclick="toggleApi()">🔴 Turn OFF Both API Keys</button><small>OFF = Future app no fit use any data (Test + Live stop). ON = Both work again. This SEBGBX Admin still go work.</small></div>
+
+<div class="key-box"><b>🧪 TEST API KEY — Fake Data Only</b><div class="masked" id="maskTest">Not generated yet — Tap Generate</div><small id="testMeta">Status: — • Use for testing future app. No real data.</small><button class="kbtn k-gen" onclick="generateKey('test')">✨ Generate Test Key</button><button class="kbtn k-copy" onclick="copyKey('test')">📋 Copy Full Test Key</button><button class="kbtn k-regen" onclick="regenKey('test')">♻️ Regenerate — Old Test Go Die</button><small>✅ READ ONLY: Read fake free data. ❌ No delete, ❌ No create user, ❌ No harm SEBGBX.</small></div>
+
+<div class="key-box"><b>🔐 LIVE / SECRET API KEY — Real Data</b><div class="masked" id="maskLive">Not generated yet — Tap Generate</div><small id="liveMeta">Status: — • Use for real future app. Real VPS data.</small><button class="kbtn k-gen" onclick="generateKey('live')">✨ Generate Live / Secret Key</button><button class="kbtn k-copy" onclick="copyKey('live')">📋 Copy Full Live Key</button><button class="kbtn k-regen" onclick="regenKey('live')">♻️ Regenerate — Old Live Go Die</button><small>✅ READ ONLY: Read real free data + Connect via VPS IP. ❌ No delete, ❌ No create user, ❌ No harm SEBGBX. Keep am secret, no share for public.</small></div>
+
+<div class="key-box"><b>🗄️ ORACLE VPS IP (Future App Go Use Am)</b><input id="kVps" placeholder="e.g 129.213.xxx.xxx"><button class="kbtn k-copy" onclick="saveVps()">💾 Save VPS IP</button><button class="kbtn k-copy" onclick="copyInput('kVps')">📋 Copy VPS IP</button><small>Future app go connect like this: VPS IP + Test/Live Key → Get free data</small></div>
+
+<div class="key-box"><b>📦 HOW FUTURE APP GO USE AM</b><small style="color:#fff; line-height:1.6">Test:<br>Authorization: sebgbx_test_...<br>VPS: your IP → Returns FAKE data<br><br>Live:<br>Authorization: sebgbx_live_...<br>VPS: your IP → Returns REAL data<br><br>Both: GET only. No POST delete.</small></div>
+
+<button class="drawer-close" onclick="toggleDrawer(false)">Close ✕</button>
+</div>
 <div class="app">
-<div class="top"><div class="logo"><div class="logo-icon">🗄️</div><div><h1>SEB<span>GBX</span></h1><p>Professional Viga • ADMIN</p></div></div><div class="top-right"><span class="bell">🔔</span><div class="cat">🐱</div></div></div>
+<div class="top"><div class="logo"><div class="logo-icon">🗄️</div><div><h1>SEB<span>GBX</span></h1><p>Professional Viga • ADMIN</p></div></div><div class="top-right"><span class="bell">🔔</span><div class="cat">🐱</div><button class="ham" onclick="toggleDrawer(true)">☰</button></div></div>
 <div id="tab-home" class="tab-section">
-<div class="vps"><div class="vps-head"><small>VPS STATUS</small><span class="vps-on">🟢 VPS ON</span></div><h2>🗄️ Online</h2><p>📍 Lagos • NG-01 • Secured</p>
+<div class="vps"><div class="vps-head"><small>VPS STATUS</small><span class="vps-on" id="vpsOnBadge">🟢 VPS ON</span></div><h2>🗄️ Online</h2><p>📍 Lagos • NG-01 • Secured</p>
 <div class="vps-stats"><div class="vps-stat"><small>👥 Active Users</small><b id="activeCount">0</b><p>Friends with code</p></div><div class="vps-stat"><small>🗄️ VPS Data Used</small><b id="vpsData">0GB <span>/ 10,000GB</span></b><div class="bar"><i id="dataBar"></i></div><p id="vpsRemainText">Remain: 10,000GB • Given: 0GB</p></div><div class="vps-stat"><small>🕐 System</small><b>Secured</b><p>Oracle Cloud</p></div></div></div>
+<div class="api-off-banner" id="apiOffBanner">🔴 API OFF — Future app keys paused (Test + Live). Tap ☰ → Turn ON to resume. Admin still dey work.</div>
 <div class="actions-card"><div class="actions"><button class="action" onclick="openAdd()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Create username + code ›</span></button><button class="action" onclick="loadFriends()"><span class="a-icon a-yellow">🔄</span><b>Refresh</b><span>Reload list</span></button></div></div>
 <div class="ann"><b>📢 Announcement • Expires in 24h</b><p id="annShow">No announcement yet.</p><input id="annInput" placeholder="Type message for all friends e.g. Network go off 10pm..."><button onclick="postAnn()">📢 Post for All Friends</button></div>
 <input class="search" id="searchInput" placeholder="🔍 Search friend by name or phone..." oninput="loadFriends()">
@@ -77,7 +98,7 @@
 <div class="friends" id="friendsListHome"></div>
 </div>
 <div id="tab-friends" class="tab-section hidden"><div class="list-head"><h3>Friends List</h3><a href="#" onclick="openAdd(); return false;">+ Add</a></div><div class="friends" id="friendsList"></div></div>
-<div id="tab-vpn" class="tab-section hidden"><div class="list-head"><h3>How Security Work</h3></div><div class="vpn-box"><b>🔒 1. Username unique</b><p>If 'ada' exist, use ada885.</p></div><div class="vpn-box"><b>🔑 2. Long code</b><p>16 random chars.</p></div><div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>Old code go become inactive.</p></div><div class="vpn-box"><b>📢 4. Announcement = 24h</b><p>Announcement go expire after 24 hours automatically.</p></div><div class="vpn-box"><b>📦 5. Code die = MB or 30 days</b><p>Whichever finish first go kill code.</p></div><div class="vpn-box"><b>🗄️ 6. VPS = 10,000GB</b><p>Oracle Free 10TB/month.</p></div></div>
+<div id="tab-vpn" class="tab-section hidden"><div class="list-head"><h3>How Security Work</h3></div><div class="vpn-box"><b>🔒 1. Username unique</b><p>If 'ada' exist, use ada885.</p></div><div class="vpn-box"><b>🔑 2. Long code</b><p>16 random chars.</p></div><div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>Old code go become inactive.</p></div><div class="vpn-box"><b>📢 4. Announcement = 24h</b><p>Announcement go expire after 24 hours automatically.</p></div><div class="vpn-box"><b>📦 5. Code die = MB or 30 days</b><p>Whichever finish first go kill code.</p></div><div class="vpn-box"><b>🗄️ 6. VPS = 10,000GB</b><p>Oracle Free 10TB/month.</p></div><div class="vpn-box"><b>🧪 7. SEBGBX API = Test + Live</b><p>Both READ DATA ONLY. Test = fake data, Live = real data. No delete power.</p></div></div>
 <div id="tab-profile" class="tab-section hidden"><div class="list-head"><h3>Profile</h3></div><div class="profile-box"><div class="big-cat">🐱</div><h3>Professional Viga (Admin)</h3><p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud</p></div></div>
 <div class="nav"><button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button><button onclick="switchTab('friends', this)"><span>👥</span>Friends</button><button onclick="switchTab('vpn', this)"><span>🔒</span>Security</button><button onclick="switchTab('profile', this)"><span>👤</span>Profile</button></div>
 </div>
@@ -85,48 +106,12 @@
 var lastCode="", lastName="", lastLimit=5, lastPhone="";
 var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-function sbHeaders(){ return { "apikey": SB_KEY, "Authorization": "Bearer "+SB_KEY, "Content-Type":"application/json", "Prefer":"return=representation" }; }
-function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function openAdd(){ document.getElementById('addModal').classList.add('show'); }
-function closeAdd(){ document.getElementById('addModal').classList.remove('show'); document.getElementById('addError').textContent=""; var b=document.getElementById('createBtn'); if(b){ b.textContent="⚡ Create User + Long Code"; b.disabled=false; } }
-function showCodeModal(name, code, limit){ lastName=name; lastCode=code; lastLimit=limit; document.getElementById('codeModalName').textContent=name.toUpperCase()+" • "+limit+"GB LIMIT"; document.getElementById('codeModalCode').textContent=code; document.getElementById('codeModalSub').textContent="Share this code with "+name; document.getElementById('codeModal').classList.add('show'); }
-function closeCodeModal(){ document.getElementById('codeModal').classList.remove('show'); }
-function copyModalCode(){ try{ navigator.clipboard.writeText(lastCode); }catch(e){} alert("✅ Copied: "+lastCode); }
-function shareWhatsApp(){ var t="Hi "+lastName+", your SEBGBX VPN details:\nUsername: "+lastName.toLowerCase()+"\nCode: "+lastCode+" ("+lastLimit+"GB)\n\nOpen SEBGBX app, put username + code to connect."; window.open("https://wa.me/"+(lastPhone||"")+"?text="+encodeURIComponent(t),"_blank"); }
-function switchTab(tab, btn){ document.querySelectorAll('.tab-section').forEach(function(s){ s.classList.add('hidden'); }); var el=document.getElementById('tab-'+tab); if(el) el.classList.remove('hidden'); if(btn){ document.querySelectorAll('.nav button').forEach(function(b){ b.classList.remove('active'); }); btn.classList.add('active'); } loadFriends(); }
-function expiryInfo(created){ if(!created) return {txt:"No expiry",left:30,expired:false}; var d=new Date(created); d.setDate(d.getDate()+30); var now=new Date(); var diff=Math.ceil((d-now)/(1000*60*60*24)); return {txt: diff<0?"⏰ Expired":"⏰ Expires in "+diff+" days • "+d.toLocaleDateString('en-NG',{day:'numeric',month:'short'}), left:diff, expired:diff<0}; }
-function friendHTML(u){
-  var code=u.active_code||null; var used=code?Number(code.gb_used||0):0; var limit=code?Number(code.gb_total||0):0; var remain=Math.max(limit-used,0); var pct=limit>0?Math.min(used/limit*100,100):0;
-  var exp=code?expiryInfo(code.created_at):{txt:"No code",expired:false};
-  var isOnline=u._online; var lastTxt=u._lastSeen?new Date(u._lastSeen).toLocaleString('en-NG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'short'}):"Never";
-  var status=!code?'No code':(used>=limit&&limit>0)?'Expired':exp.expired?'Expired':code.is_active?'Connected':'Offline';
-  var tag=status==='Connected'?'s-green':status==='No code'?'s-grey':status==='Offline'?'s-grey':'s-red'; var dot=isOnline?'i-green':status==='Expired'?'i-red':'i-grey';
-  var letter=(u.username||'?').charAt(0).toUpperCase(); var codeText=code?code.code:'No code yet';
-  return '<div class="friend"><div class="f-avatar f-tobi">'+letter+'<i class="'+dot+'"></i></div><div class="f-info"><b>@'+esc(u.username)+'</b><span class="'+tag+'">● '+status+(isOnline?' • 🟢 Online':' • ⚫ Offline')+'</span><p>'+esc(u.phone||'')+' • Last: '+lastTxt+'</p><p>Used: '+used.toFixed(2)+'GB / '+limit+'GB • Remain: '+remain.toFixed(2)+'GB</p><div class="f-bar"><i style="width:'+pct+'%"></i></div><p>'+exp.txt+'</p><p>'+esc(codeText)+'</p>'+(code?'<button class="copy-mini" onclick="copyCode(\''+esc(code.code)+'\')">📋 Copy Code</button>':'')+'<button class="addgb-mini" onclick="addGB(\''+esc(u.username)+'\','+limit+')">➕ +5GB</button><button class="resend-mini" onclick="resendCode(\''+esc(u.username)+'\','+(code?code.gb_total:5)+',\''+esc(u.phone||'')+'\')">♻️ Regenerate — Old Die</button></div><button class="disconnect '+(status==='Connected'?'d-pink':'d-dark')+'" onclick="disconnectFriend(\''+esc(u.username)+'\')">Disconnect</button></div>';
-}
-function copyCode(c){ try{ navigator.clipboard.writeText(c); }catch(e){} alert("✅ Copied: "+c); }
-function updateVPSCard(codes){ var tu=0,tg=0; codes.forEach(function(c){ tu+=Number(c.gb_used||0); tg+=Number(c.gb_total||0); }); var remain=Math.max(10000-tu,0); document.getElementById('vpsData').innerHTML=tu.toFixed(2)+'GB <span>/ 10,000GB</span>'; document.getElementById('vpsRemainText').textContent='Remain: '+remain.toFixed(2)+'GB • Given: '+tg+'GB'; document.getElementById('dataBar').style.width=Math.min((tu/10000)*100,100)+'%'; }
-async function loadAnn(){
-  try{
-    var r=await fetch(SB_URL+"/rest/v1/announcements?select=*&order=created_at.desc&limit=1",{headers:sbHeaders()});
-    var a=await r.json(); if(!a[0]) return;
-    var ageHrs=(Date.now()-new Date(a[0].created_at).getTime())/(1000*60*60);
-    if(ageHrs>24) document.getElementById('annShow').textContent="📢 Latest expired ("+a[0].message+"). Post new one.";
-    else document.getElementById('annShow').textContent="📢 Latest: "+a[0].message+" • ⏰ Expires in "+Math.ceil(24-ageHrs)+"h";
-  }catch(e){}
-}
-async function postAnn(){
-  var m=document.getElementById('annInput').value.trim(); if(!m){alert("Type announcement first");return;}
-  try{
-    var r=await fetch(SB_URL+"/rest/v1/announcements",{method:"POST",headers:sbHeaders(),body:JSON.stringify({message:m})});
-    if(!r.ok) throw new Error(await r.text());
-    document.getElementById('annInput').value=""; alert("📢 Posted for all friends ✅ Expires in 24h"); loadAnn();
-  }catch(e){ alert("❌ "+e.message); }
-}
-async function loadFriends(){
-  try{
-    loadAnn();
-    var q=(document.getElementById('searchInput')?document.getElementById('searchInput').value:"").trim().toLowerCase();
-    var r1=await fetch(SB_URL+"/rest/v1/users?select=*&order=created_at.desc", { headers: sbHeaders() });
-    var users=await r1.json(); if(!Array.isArray(users)) users=[];
-    var r2=await fetch(SB_URL+"/rest/v1/codes?select=*&is_active=eq.tr
+// ===== SEBGBX OWN API - TEST + LIVE - READ DATA ONLY =====
+function makeSebgbxKey(prefix){ var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; var s=prefix+"_"; for(var i=0;i<48;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function maskKey(k){ if(!k) return "—"; if(k.length<=14) return k.slice(0,6)+"..."; return k.slice(0,14)+"..."+k.slice(-4); }
+function getKey(type){ return localStorage.getItem('sebgbx_api_'+type)||""; }
+function renderKeys(){ var t=getKey('test'); var l=getKey('live');
+  document.getElementById('maskTest').textContent=t?maskKey(t):"Not generated yet — Tap Generate";
+  document.getElementById('maskLive').textContent=l?maskKey(l):"Not generated yet — Tap Generate";
+  document.getElementById('testMeta').textContent=t?"Status: 🟢 Active • Created: "+(localStorage.getItem('sebgbx_api_test_created')||"—")+" • Fake data only":"Status: — • Use for testing future app. No real data.";
+  document.getElementById('liveMeta').textContent=l?"Status: 🟢 Active • Created: "+(localStorage.getItem('sebgbx_api_live_created')||"—")+" • Real VPS data":"Status: — • Use fo
