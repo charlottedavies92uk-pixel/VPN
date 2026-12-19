@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX - Step 2 Fix</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1A0B2E;color:#fff;font-family:Arial}
+.app{max-width:420px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900}.logo span{color:#FF2D95}
+.ham{width:44px;height:44px;border-radius:50%;background:#221243;border:1px solid #fff;color:#fff;font-size:20px;cursor:pointer}
+.card{background:#221243;border-radius:20px;padding:16px;margin-top:14px}
+.card.pink{background:linear-gradient(135deg,#FF2D95,#A855F7)}
+.card h2{font-size:20px}.card p{font-size:13px;color:#C4B5FD;margin-top:4px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:10px;background:#fff;color:#111}
+.btn.green{background:#00B15C;color:#fff}.btn.purple{background:#6C3BFF;color:#fff}.btn.pink{background:#FF2D95;color:#fff}
+.btn.small{padding:9px;font-size:12px;width:auto}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px}
+.friend{display:flex;justify-content:space-between;align-items:center;background:#120A2E;padding:12px;border-radius:14px;margin-top:10px;gap:8px}
+.friend small{color:#C4B5FD}
+.copybtn{background:#FCE7F3;color:#BE185D;border:none;padding:8px 12px;border-radius:20px;font-weight:800;cursor:pointer;font-size:11px}
+.delbtn{background:#3B2A5A;color:#fff;border:none;padding:8px 10px;border-radius:20px;cursor:pointer;font-size:11px}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#1E1245;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 18px;z-index:999}
+.nav button{background:none;border:none;color:#aaa;cursor:pointer}.nav button.active{color:#fff;font-weight:900}
+.drawer{position:fixed;top:0;right:-100%;width:88%;max-width:340px;height:100%;background:#1E1245;z-index:1000;padding:18px;transition:.3s;overflow-y:auto}
+.drawer.open{right:0}
+.keybox{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;word-break:break-all;font-size:13px}
+.keyrow{display:flex;gap:8px;margin-top:8px}.keyrow button{flex:1}
+.hidden{display:none!important}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}.modal-bg.show{display:flex}
+.modal{background:#fff;color:#111;border-radius:24px;padding:22px;width:100%;max-width:340px;text-align:center}
+.modal input{border:1px solid #ddd;background:#fff;color:#111;text-align:center}
+.code-card{background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6);border-radius:16px;padding:16px;margin-top:14px;color:#fff;text-align:left}
+.code-card b{font-size:16px;word-break:break-all;display:block;margin-top:6px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:30px;font-weight:800;font-size:13px;z-index:3000;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4)}.toast.show{display:block}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">SEB<span>GBX</span></div><button class="ham" onclick="openDrawer()">☰</button></div>
+<div id="tab-home"><div class="card pink"><h2>🗄️ Online</h2><p style="color:#fff">📍 Lagos • NG-01 • Secured</p><p style="color:#fff">Active Users: <b id="activeCount">0</b> • Data: <b id="dataUsed">0GB</b> / 10,000GB</p><button class="btn" onclick="showToast('✅ Connected! VPN is ON')">CONNECT VPN</button></div></div>
+<div id="tab-friends" class="hidden">
+<div class="card"><h2>👥 Friends</h2><p>Track VPS data and manage friends.</p><p style="margin-top:8px">Active: <b id="activeCount2">0</b> • Data Used: <b id="dataUsed2">0GB</b></p></div>
+<button class="btn green" onclick="openAdd()">+ Add Friend</button>
+<button class="btn purple" onclick="loadFriends()">🔄 Refresh</button>
+<input id="searchInput" placeholder="🔍 Search friend..." oninput="renderFriends()">
+<div id="friendsList"></div>
+</div>
+<div id="tab-profile" class="hidden"><div class="card"><h2>👤 Profile</h2><p>24KARATICE • Premium</p></div></div>
+</div>
+<div class="nav"><button class="active" onclick="switchTab('home',this)">🏠 Home</button><button onclick="switchTab('friends',this)">👥 Friends</button><button onclick="switchTab('profile',this)">👤 Profile</button></div>
+
+<div class="drawer" id="drawer"><h3>🍔 Menu • SEBGBX API</h3>
+<p style="font-size:12px;color:#aaa;margin-top:6px">🧪 TEST KEY — Masked</p>
+<div class="keybox" id="testKeyMask">Not generated yet</div>
+<div class="keyrow"><button class="btn small" style="background:#FCE7F3;color:#BE185D" onclick="copyKey('test')">📋 Copy</button><button class="btn small" onclick="toggleShow('test')">👁️ Show</button></div>
+<button class="btn" onclick="genKey('test')">✨ Generate Test Key</button>
+<p style="font-size:12px;color:#aaa;margin-top:14px">🔐 LIVE KEY — Masked</p>
+<div class="keybox" id="liveKeyMask">Not generated yet</div>
+<div class="keyrow"><button class="btn small" style="background:#FCE7F3;color:#BE185D" onclick="copyKey('live')">📋 Copy</button><button class="btn small" onclick="toggleShow('live')">👁️ Show</button></div>
+<button class="btn" onclick="genKey('live')">✨ Generate Live Key</button>
+<button class="btn pink" onclick="closeDrawer()">Close ✕</button></div>
+
+<div id="addModal" class="modal-bg"><div class="modal">
+<h3>💖 Add Friend</h3><input id="addName" placeholder="Username e.g ada"><input id="addPhone" placeholder="Phone e.g +234..."><input id="addGB" type="number" value="5">
+<button class="btn green" onclick="createFriend()">⚡ Create User + Code</button>
+<button class="btn" onclick="closeAdd()">Cancel</button></div></div>
+
+<div id="codeModal" class="modal-bg"><div class="modal">
+<div style="font-size:40px">✅</div><h3>Friend Added!</h3><p style="color:#666;font-size:13px">Share this code</p>
+<div class="code-card"><small id="codeModalName">ADA • 5GB</small><b id="codeModalCode">CODE</b><p style="font-size:12px">🔒 Long code • Only for this username</p></div>
+<button class="btn" style="background:#111;color:#fff" onclick="copyModalCode()">📋 Copy Code</button>
+<button class="btn green" onclick="shareWhatsApp()">💬 Send for WhatsApp</button>
+<button class="btn" onclick="closeCodeModal()">Done</button></div></div>
+
+<div class="toast" id="toast"></div>
+<script>
+var friends = JSON.parse(localStorage.getItem('seb_friends')||'[]');
+var keys = JSON.parse(localStorage.getItem('seb_keys')||'{}');
+var showTest=false, showLive=false;
+var lastCode="", lastName="", lastLimit=5, lastPhone="";
+function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2000); }
+function maskKey(k){ if(!k) return "Not generated yet"; return k.slice(0,12)+"****"+k.slice(-4); }
+function renderKeys(){
+  document.getElementById('testKeyMask').innerText = keys.test ? (showTest?keys.test:maskKey(keys.test)) : "Not generated yet";
+  document.getElementById('liveKeyMask').innerText = keys.live ? (showLive?keys.live:maskKey(keys.live)) : "Not generated yet";
+}
+function openDrawer(){document.getElementById('drawer').classList.add('open'); renderKeys();}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+function switchTab(tab,btn){
+  document.getElementById('drawer').classList.remove('open');
+  ['home','friends','profile'].forEach(function(t){document.getElementById('tab-'+t).classList.add('hidden');});
+  document.getElementById('tab-'+tab).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active'); if(tab==='friends') renderFriends();
+}
+function genKey(type){
+  var k='SEBGBX-'+type.toUpperCase()+'-'+Math.random().toString(36).substring(2,10).toUpperCase()+'-'+Math.random().toString(36).substring(2,8).toUpperCase();
+  keys[type]=k; localStorage.setItem('seb_keys',JSON.stringify(keys)); renderKeys(); showToast('✅ '+type+' key generated!');
+}
+function copyKey(type){
+  if(!keys[type]){showToast('Generate key first!');return;}
+  if(navigator.clipboard) navigator.clipboard.writeText(keys[type]);
+  showToast('📋 '+type+' key copied!');
+}
+function toggleShow(type){
+  if(type==='test') showTest=!showTest; else showLive=!showLive; renderKeys();
+}
+function openAdd(){document.getElementById('addModal').classList.add('show');}
+function closeAdd(){document.getElementById('addModal').classList.remove('show');}
+function closeCodeModal(){document.getElementById('codeModal').classList.remove('show');}
+function copyModalCode(){ if(navigator.clipboard) navigator.clipboard.writeText(lastCode); showToast('📋 Code copied!'); }
+function shareWhatsApp(){ var txt="Hi "+lastName+", your SEBGBX code: "+lastCode+" ("+lastLimit+"GB)"; window.open("https://wa.me/"+(lastPhone||'').replace(/[^0-9]/g,'')+"?text="+encodeURIComponent(txt),"_blank"); }
+function createFriend(){
+  var name=document.getElementById('addName').value.trim();
+  var phone=document.getElementById('addPhone').value.trim();
+  var gb=document.getElementById('addGB').value||5;
+  if(!name){showToast('Enter username!');return;}
+  var code=""; var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  for(var i=0;i<16;i++) code+=chars[Math.floor(Math.random()*chars.length)];
+  friends.push({name:name, phone:phone, gb:gb, code:code});
+  localStorage.setItem('seb_friends', JSON.stringify(friends));
+  lastCode=code; lastName=name; lastLimit=gb; lastPhone=phone;
+  closeAdd(); document.getElementById('addName').value=""; document.getElementById('addPhone').value="";
+  document.getElementById('codeModalName').innerText=name.toUpperCase()+" • "+gb+"GB LIMIT";
+  document.getElementById('codeModalCode').innerText=code;
+  document.getElementById('codeModal').classList.add('show');
+  renderFriends();
+}
+function renderFriends(){
+  var q=(document.getElementById('searchInput').value||'').toLowerCase();
+  var total=0; friends.forEach(function(f){total+=parseFloat(f.gb||5);});
+  document.getElementById('activeCount').innerText=friends.length;
+  document.getElementById('activeCount2').innerText=friends.length;
+  document.getElementById('dataUsed').innerText=total+"GB";
+  document.getElementById('dataUsed2').innerText=total+"GB";
+  var list=document.getElementById('friendsList');
+  if(friends.length===0){list.innerHTML='<div class="card"><p>No friends yet. Tap + Add Friend.</p></div>';return;}
+  var html="";
+  friends.forEach(function(f,i){
+    if(q && f.name.toLowerCase().indexOf(q)===-1) return;
+    html+='<div class="friend"><div><b>👤 '+f.name+'</b><br><small>'+f.phone+' • '+f.gb+'GB<br>Code: '+f.code+'</small></div><div style="display:flex;flex-direction:column;gap:6px"><button class="copybtn" onclick="copyFriendCode('+i+')">📋 Copy Code</button><button class="delbtn" onclick="delFriend('+i+')">Delete</button></div></div>';
+  });
+  list.innerHTML=html||'<div class="card"><p>No match.</p></div>';
+}
+function copyFriendCode(i){ if(navigator.clipboard) navigator.clipboard.writeText(friends[i].code); showToast('📋 Code copied: '+friends[i].code); }
+function delFriend(i){ if(confirm('Delete this friend?')){friends.splice(i,1);localStorage.setItem('seb_friends',JSON.stringify(friends));renderFriends();showToast('Deleted');} }
+function loadFriends(){ renderFriends(); showToast('🔄 Refreshed! '+friends.length+' friends.'); }
+renderFriends(); renderKeys();
+</script>
+</body></html>
