@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX - Step 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1A0B2E;color:#fff;font-family:Arial}
+.app{max-width:420px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900}.logo span{color:#FF2D95}
+.ham{width:44px;height:44px;border-radius:50%;background:#221243;border:1px solid #fff;color:#fff;font-size:20px;cursor:pointer}
+.card{background:#221243;border-radius:20px;padding:16px;margin-top:14px}
+.card.pink{background:linear-gradient(135deg,#FF2D95,#A855F7)}
+.card h2{font-size:20px}.card p{font-size:13px;color:#C4B5FD;margin-top:4px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:10px;background:#fff;color:#111}
+.btn.green{background:#00B15C;color:#fff}.btn.purple{background:#6C3BFF;color:#fff}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px}
+.friend{display:flex;justify-content:space-between;align-items:center;background:#120A2E;padding:12px;border-radius:14px;margin-top:10px}
+.del{background:#FF2D95;border:none;color:#fff;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:800}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#1E1245;display:grid;grid-template-columns:repeat(3,1fr);padding:10px 0 18px;z-index:999}
+.nav button{background:none;border:none;color:#aaa;cursor:pointer}.nav button.active{color:#fff;font-weight:900}
+.drawer{position:fixed;top:0;right:-100%;width:88%;max-width:340px;height:100%;background:#1E1245;z-index:1000;padding:18px;transition:.3s}
+.drawer.open{right:0}
+.keybox{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;word-break:break-all;font-size:13px}
+.hidden{display:none!important}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:2000;display:none;align-items:center;justify-content:center;padding:20px}.modal-bg.show{display:flex}
+.modal{background:#fff;color:#111;border-radius:20px;padding:20px;width:100%;max-width:340px;text-align:center}
+.modal input{border:1px solid #ddd;background:#fff;color:#111;text-align:center}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">SEB<span>GBX</span></div><button class="ham" onclick="openDrawer()">☰</button></div>
+
+<div id="tab-home"><div class="card pink"><h2>🗄️ Online</h2><p style="color:#fff">📍 Lagos • NG-01 • Secured</p><p style="color:#fff">Active Users: <b id="activeCount">0</b> • Data: <b id="dataUsed">0GB</b> / 10,000GB</p><button class="btn" onclick="alert('✅ Connected!')">CONNECT VPN</button></div></div>
+
+<div id="tab-friends" class="hidden">
+<div class="card"><h2>👥 Friends</h2><p>Track VPS data and manage friends.</p><p style="margin-top:8px">Active: <b id="activeCount2">0</b> • Data Used: <b id="dataUsed2">0GB</b></p></div>
+<button class="btn green" onclick="openAdd()">+ Add Friend</button>
+<button class="btn purple" onclick="loadFriends()">🔄 Refresh</button>
+<input id="searchInput" placeholder="🔍 Search friend..." oninput="renderFriends()">
+<div id="friendsList"></div>
+</div>
+
+<div id="tab-profile" class="hidden"><div class="card"><h2>👤 Profile</h2><p>24KARATICE • Premium</p></div></div>
+</div>
+
+<div class="nav"><button class="active" onclick="switchTab('home',this)">🏠 Home</button><button onclick="switchTab('friends',this)">👥 Friends</button><button onclick="switchTab('profile',this)">👤 Profile</button></div>
+
+<div class="drawer" id="drawer"><h3>🍔 Menu</h3>
+<div class="keybox" id="testKey">No test key yet</div><button class="btn" onclick="genKey('test')">Generate Test Key</button>
+<div class="keybox" id="liveKey">No live key yet</div><button class="btn" onclick="genKey('live')">Generate Live Key</button>
+<button class="btn" style="background:#FF2D95;color:#fff" onclick="closeDrawer()">Close ✕</button></div>
+
+<div id="addModal" class="modal-bg"><div class="modal">
+<h3>💖 Add Friend</h3><input id="addName" placeholder="Username e.g ada"><input id="addPhone" placeholder="Phone e.g +234..."><input id="addGB" type="number" value="5">
+<button class="btn green" onclick="createFriend()">⚡ Create User + Code</button>
+<button class="btn" onclick="closeAdd()">Cancel</button></div></div>
+
+<script>
+var friends = JSON.parse(localStorage.getItem('seb_friends')||'[]');
+function openDrawer(){document.getElementById('drawer').classList.add('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+function switchTab(tab,btn){
+  document.getElementById('drawer').classList.remove('open');
+  ['home','friends','profile'].forEach(function(t){document.getElementById('tab-'+t).classList.add('hidden');});
+  document.getElementById('tab-'+tab).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  if(tab==='friends') renderFriends();
+}
+function genKey(type){
+  var k='SEBGBX-'+type.toUpperCase()+'-'+Math.random().toString(36).substring(2,10).toUpperCase();
+  document.getElementById(type==='test'?'testKey':'liveKey').innerText=k;
+  alert('✅ '+type+' key generated!');
+}
+function openAdd(){document.getElementById('addModal').classList.add('show');}
+function closeAdd(){document.getElementById('addModal').classList.remove('show');}
+function createFriend(){
+  var name=document.getElementById('addName').value.trim();
+  var phone=document.getElementById('addPhone').value.trim();
+  var gb=document.getElementById('addGB').value||5;
+  if(!name){alert('Enter username!');return;}
+  var code=""; var chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  for(var i=0;i<16;i++) code+=chars[Math.floor(Math.random()*chars.length)];
+  friends.push({name:name, phone:phone, gb:gb, code:code});
+  localStorage.setItem('seb_friends', JSON.stringify(friends));
+  closeAdd(); document.getElementById('addName').value=""; document.getElementById('addPhone').value="";
+  alert('✅ '+name+' added! Code: '+code);
+  renderFriends(); switchTab('friends', document.querySelectorAll('.nav button')[1]);
+}
+function renderFriends(){
+  var q=(document.getElementById('searchInput').value||'').toLowerCase();
+  var total=0; friends.forEach(function(f){total+=parseFloat(f.gb||5);});
+  document.getElementById('activeCount').innerText=friends.length;
+  document.getElementById('activeCount2').innerText=friends.length;
+  document.getElementById('dataUsed').innerText=total+"GB";
+  document.getElementById('dataUsed2').innerText=total+"GB";
+  var list=document.getElementById('friendsList');
+  if(friends.length===0){list.innerHTML='<div class="card"><p>No friends yet. Tap + Add Friend.</p></div>';return;}
+  var html="";
+  friends.forEach(function(f,i){
+    if(q && f.name.toLowerCase().indexOf(q)===-1) return;
+    html+='<div class="friend"><div><b>👤 '+f.name+'</b><br><small>'+f.phone+' • '+f.gb+'GB<br>Code: '+f.code+'</small></div><button class="del" onclick="delFriend('+i+')">Delete</button></div>';
+  });
+  list.innerHTML=html||'<div class="card"><p>No match.</p></div>';
+}
+function delFriend(i){ if(confirm('Delete this friend?')){friends.splice(i,1);localStorage.setItem('seb_friends',JSON.stringify(friends));renderFriends();} }
+function loadFriends(){ renderFriends(); alert('🔄 Refreshed! '+friends.length+' friends.'); }
+renderFriends();
+</script>
+</body></html>
