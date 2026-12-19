@@ -3,263 +3,83 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEBGBX App</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0D0620;color:#fff;font-family:Arial}
-.app{max-width:420px;margin:0 auto;padding:16px 16px 40px}
-.logo{font-size:26px;font-weight:900;text-align:center}.logo span{color:#FF2D95}
-.card{background:#221243;border-radius:20px;padding:16px;margin-top:14px}
-.card h2{font-size:18px}.card p{font-size:13px;color:#C4B5FD;margin-top:4px;line-height:1.5}
+*{box-sizing:border-box;margin:0;padding:0}body{background:#0D0620;color:#fff;font-family:Arial}
+.app{max-width:420px;margin:0 auto;padding:16px 16px 40px}.logo{font-size:26px;font-weight:900;text-align:center}.logo span{color:#FF2D95}
+.card{background:#221243;border-radius:20px;padding:16px;margin-top:14px}.card h2{font-size:18px}.card p{font-size:13px;color:#C4B5FD;margin-top:4px;line-height:1.5}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:10px;background:#fff;color:#111}
-.btn.green{background:#00B15C;color:#fff}.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}.btn.red{background:#FF3B30;color:#fff}.btn.orange{background:#FF9500;color:#fff}
-input{width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px}
+.btn.green{background:#00B15C;color:#fff}.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px}
 .passwrap{position:relative}.eye{position:absolute;right:12px;top:22px;cursor:pointer;font-size:18px}
-.search{position:sticky;top:0;z-index:5}
 .contact{background:#120A2E;padding:12px;border-radius:14px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
 .avatar{width:44px;height:44px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}
 .callbtn{background:#00B15C;color:#fff;border:none;width:44px;height:44px;border-radius:50%;font-size:20px;cursor:pointer}
-.top{display:flex;justify-content:space-between;align-items:center}
-.ham{font-size:24px;background:#221243;border:none;color:#fff;padding:8px 12px;border-radius:12px;cursor:pointer}
+.top{display:flex;justify-content:space-between;align-items:center}.ham{font-size:24px;background:#221243;border:none;color:#fff;padding:8px 12px;border-radius:12px;cursor:pointer}
 .drawer{position:fixed;top:0;right:-100%;width:85%;max-width:340px;height:100%;background:#1A0F3A;padding:20px;transition:.3s;z-index:99;overflow-y:auto}
-.drawer.open{right:0}
+.drawer.left{left:-100%;right:auto}.drawer.open{right:0}.drawer.left.open{left:0;right:auto}
 .lockbox{background:#120A2E;padding:14px;border-radius:14px;margin-top:12px;text-align:center}
-/* CALL SCREEN */
 .callscreen{position:fixed;inset:0;background:#0D0620;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
-.callscreen.show{display:flex}
-.callavatar{width:110px;height:110px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900}
-.callactions{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center}
-.round{width:64px;height:64px;border-radius:50%;border:none;font-size:24px;cursor:pointer;color:#fff}
-.round.green{background:#00B15C}.round.red{background:#FF3B30}.round.orange{background:#FF9500}.round.grey{background:#333}
-.keybox{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;font-size:12px;word-break:break-all}
-</style>
-</head>
-<body>
+.callscreen.show{display:flex}.callavatar{width:110px;height:110px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-size:50px;font-weight:900}
+.callactions{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center}.round{width:64px;height:64px;border-radius:50%;border:none;font-size:24px;cursor:pointer;color:#fff}
+.round.green{background:#00B15C}.round.red{background:#FF3B30}.round.orange{background:#FF9500}.keybox{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;font-size:12px;word-break:break-all}
+@keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+</style></head><body>
 
-<!-- ===== 1. AUTH : SIGN UP / LOGIN ===== -->
-<div class="app" id="authScreen">
-<div class="logo">SEB<span>GBX</span></div>
-<p style="text-align:center;font-size:13px;color:#C4B5FD;margin-top:6px">Sign Up / Login — Just Password</p>
-<div class="card">
-<h2 id="authTitle">🔐 Login</h2>
-<p id="authHint">Enter phone + password to enter.</p>
-<input id="authName" placeholder="Your Name (Sign Up only)" style="display:none">
-<input id="authPhone" placeholder="Phone e.g 090...">
-<div class="passwrap">
-<input id="authPass" type="password" placeholder="Password">
-<span class="eye" onclick="toggleEye()">👁️</span>
-</div>
-<button class="btn pink" id="authBtn" onclick="doAuth()">➡️ Login</button>
-<button class="btn grey" onclick="switchAuth()">No account? Tap to Sign Up</button>
-<div class="keybox" id="authMsg">Your password dey locked inside app.</div>
-</div>
-<div class="card"><h2>ℹ️ How e work</h2><p>Sign Up once with phone + password. Next time just Login with same. Eye 👁️ na to see password.</p></div>
-</div>
+<div class="app" id="authScreen"><div class="logo">SEB<span>GBX</span></div><p style="text-align:center;font-size:13px;color:#C4B5FD;margin-top:6px">Sign Up / Login — Just Password</p>
+<div class="card"><h2 id="authTitle">🔐 Login</h2><p id="authHint">Enter phone + password.</p>
+<input id="authName" placeholder="Your Name (Sign Up only)" style="display:none"><input id="authPhone" placeholder="Phone e.g 090...">
+<div class="passwrap"><input id="authPass" type="password" placeholder="Password"><span class="eye" onclick="toggleEye()">👁️</span></div>
+<button class="btn pink" id="authBtn" onclick="doAuth()">➡️ Login</button><button class="btn grey" onclick="switchAuth()">No account? Tap to Sign Up</button><div class="keybox" id="authMsg">Password locked inside app.</div></div></div>
 
-<!-- ===== 2. INSIDE : CONTACTS + SEARCH + CALL ===== -->
 <div class="app" id="mainScreen" style="display:none">
-<div class="top"><div class="logo" style="font-size:20px">SEB<span>GBX</span></div><button class="ham" onclick="openDrawer()">☰</button></div>
+<div class="top"><button class="ham" onclick="openSettings()">⚙️</button><div class="logo" style="font-size:20px">SEB<span>GBX</span></div><button class="ham" onclick="openDrawer()">☰</button></div>
 <p style="font-size:13px;color:#C4B5FD;margin-top:8px">Welcome, <b id="userName" style="color:#fff"></b> • <span id="userPhone"></span></p>
-
-<div class="card search">
-<h2>👥 Real Contacts</h2>
-<input id="searchInput" placeholder="🔍 Search name or phone..." oninput="filterContacts()">
-<p id="contactCount">Loading contacts...</p>
-</div>
-
+<div class="card"><h2>👥 Real Contacts</h2><input id="searchInput" placeholder="🔍 Search name or phone..." oninput="filterContacts()"><p id="contactCount">Loading...</p></div>
 <div id="contactList"></div>
+<div class="card"><h2>➕ Add Contact</h2><input id="cName" placeholder="Name"><input id="cPhone" placeholder="Phone / WhatsApp"><input id="cGb" placeholder="GB e.g 10GB"><button class="btn green" onclick="saveContact()">💾 Save Contact</button><div class="keybox" id="saveMsg"></div></div>
+<button class="btn grey" onclick="logout()">🚪 Logout</button></div>
 
-<div class="card">
-<h2>➕ Add Contact</h2>
-<input id="cName" placeholder="Name">
-<input id="cPhone" placeholder="Phone / WhatsApp">
-<input id="cGb" placeholder="GB e.g 10GB">
-<button class="btn green" onclick="saveContact()">💾 Save Contact</button>
-<div class="keybox" id="saveMsg"></div>
-</div>
+<div class="callscreen" id="callScreen"><div class="callavatar" id="callAvatar">A</div><h2 id="callName" style="margin-top:16px;font-size:24px">Name</h2><p id="callPhone" style="color:#C4B5FD;margin-top:4px">090...</p><p id="callStatus" style="margin-top:10px;font-size:14px;color:#FFD60A">📞 Calling...</p><p id="callTimer" style="font-size:28px;font-weight:900;margin-top:10px">00:00</p>
+<div class="callactions" id="incomingActions" style="display:none"><button class="round red" onclick="snubCall()">✖<div style="font-size:10px">SNUB</div></button><button class="round green" onclick="pickCall()">📞<div style="font-size:10px">PICK</div></button></div>
+<div class="callactions" id="ongoingActions"><button class="round orange" id="pauseBtn" onclick="togglePause()">⏸<div style="font-size:10px" id="pauseLabel">PAUSE</div></button><button class="round red" onclick="endCall()">📵<div style="font-size:10px">END</div></button></div><button class="btn grey" style="max-width:200px;margin-top:20px" onclick="endCall()">Back</button></div>
 
-<button class="btn grey" onclick="logout()">🚪 Logout</button>
-</div>
+<div id="incomingPopup" style="position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center">
+<div style="width:100px;height:100px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-size:45px;font-weight:900;animation:pulse 1s infinite" id="popupAvatar">A</div>
+<h2 id="popupName" style="margin-top:16px;font-size:26px">Name</h2><p id="popupPhone" style="color:#C4B5FD">090...</p><p style="margin-top:8px;color:#FFD60A">📲 Incoming Call...</p><p id="popupToneName" style="font-size:12px;color:#aaa;margin-top:4px">Tone: Classic</p>
+<div style="display:flex;gap:30px;margin-top:30px"><button onclick="snubCall()" style="width:70px;height:70px;border-radius:50%;border:none;background:#FF3B30;color:#fff;font-size:26px">✖<div style="font-size:10px">SNUB</div></button><button onclick="pickCall()" style="width:70px;height:70px;border-radius:50%;border:none;background:#00B15C;color:#fff;font-size:26px">📞<div style="font-size:10px">PICK</div></button></div></div>
 
-<!-- ===== 3. CALL SCREEN : PICK / SNUB / PAUSE / END ONLY ===== -->
-<div class="callscreen" id="callScreen">
-<div class="callavatar" id="callAvatar">A</div>
-<h2 id="callName" style="margin-top:16px;font-size:24px">Name</h2>
-<p id="callPhone" style="color:#C4B5FD;margin-top:4px">090...</p>
-<p id="callStatus" style="margin-top:10px;font-size:14px;color:#FFD60A">📞 Calling...</p>
-<p id="callTimer" style="font-size:28px;font-weight:900;margin-top:10px">00:00</p>
+<div class="drawer left" id="settingsDrawer"><button class="btn grey" onclick="closeSettings()">✕ Close</button><h3 style="margin-top:14px">⚙️ Settings</h3><p style="font-size:12px;color:#C4B5FD">Ringing Tone + Vibration</p><h3 style="margin-top:16px;font-size:15px">🔔 Ringing Tone (10)</h3><div id="toneList"></div><h3 style="margin-top:16px;font-size:15px">📳 Vibration</h3><label style="font-size:13px"><input type="checkbox" id="vibOn" checked onchange="saveSettings()" style="width:auto"> Vibration ON/OFF</label><select id="vibPattern" onchange="saveSettings()"><option value="short">Short — * * *</option><option value="long">Long — *** ***</option><option value="heartbeat">Heartbeat</option><option value="sos">SOS</option></select><button class="btn pink" onclick="testRing()">🔔 Test Ring + Vibrate</button><div class="keybox" id="settingsMsg">Choose tone, e go save.</div></div>
 
-<!-- Incoming call buttons: Pick / Snub -->
-<div class="callactions" id="incomingActions" style="display:none">
-<button class="round red" onclick="snubCall()">✖<div style="font-size:10px">SNUB</div></button>
-<button class="round green" onclick="pickCall()">📞<div style="font-size:10px">PICK</div></button>
-</div>
-
-<!-- Ongoing call buttons: Pause / End -->
-<div class="callactions" id="ongoingActions">
-<button class="round orange" id="pauseBtn" onclick="togglePause()">⏸<div style="font-size:10px" id="pauseLabel">PAUSE</div></button>
-<button class="round red" onclick="endCall()">📵<div style="font-size:10px">END</div></button>
-</div>
-<button class="btn grey" style="max-width:200px;margin-top:20px" onclick="endCall()">Back</button>
-</div>
-
-<!-- ===== HAMBURGER - LOCKED SECRET ===== -->
-<div class="drawer" id="drawer">
-<button class="btn grey" onclick="closeDrawer()">✕ Close</button>
-<h3 style="margin-top:14px">⚙️ Settings</h3>
-<div id="lockArea"><div class="lockbox"><div style="font-size:30px">🔒</div><p style="font-size:12px;color:#C4B5FD">Enter Admin Code</p><input id="adminCode" type="password" placeholder="Admin code"><button class="btn pink" onclick="unlockDrawer()">🔓 Unlock</button><p id="lockMsg"></p></div></div>
-<div id="secretArea" style="display:none">
-<h3 style="margin-top:14px">🔐 SECRET — Admin Only</h3>
-<p style="font-size:12px;color:#C4B5FD">Master API Key for everyone — No paste for users</p>
-<label style="font-size:12px">SB_URL</label><input id="sbUrl" value="PASTE_YOUR_URL_HERE">
-<label style="font-size:12px">SB_KEY</label><input id="sbKey" value="PASTE_YOUR_ANON_KEY_HERE">
-<label style="font-size:12px">Master Dev API Key</label><input id="secretDevKey" placeholder="sebgbx_v1_...">
-<button class="btn green" onclick="saveSecret()">💾 Save Secret</button>
-<button class="btn grey" onclick="lockAgain()">🔒 Lock Again</button>
-<div class="keybox" id="secretStatus">Secret locked. User no go see am.</div>
-</div>
-</div>
+<div class="drawer" id="drawer"><button class="btn grey" onclick="closeDrawer()">✕ Close</button><h3 style="margin-top:14px">⚙️ Settings</h3><div id="lockArea"><div class="lockbox"><div style="font-size:30px">🔒</div><p style="font-size:12px;color:#C4B5FD">Enter Admin Code</p><input id="adminCode" type="password" placeholder="Admin code"><button class="btn pink" onclick="unlockDrawer()">🔓 Unlock</button><p id="lockMsg"></p></div></div><div id="secretArea" style="display:none"><h3 style="margin-top:14px">🔐 SECRET — Admin Only</h3><p style="font-size:12px;color:#C4B5FD">Master Key for everyone</p><label style="font-size:12px">SB_URL</label><input id="sbUrl" value="PASTE_YOUR_URL_HERE"><label style="font-size:12px">SB_KEY</label><input id="sbKey" value="PASTE_YOUR_ANON_KEY_HERE"><label style="font-size:12px">Master Dev API Key</label><input id="secretDevKey" placeholder="sebgbx_v1_..."><button class="btn green" onclick="saveSecret()">💾 Save Secret</button><button class="btn grey" onclick="lockAgain()">🔒 Lock Again</button><div class="keybox" id="secretStatus">Secret locked. User no go see am.</div></div></div>
 
 <script>
-// ===== CONFIG - ADMIN PUT ONCE =====
 var ADMIN_CODE="SeB#Gbx$77!89@X9-2026";
-var DEFAULT_API_KEY="sebgbx_v1_eyJ2IjoxLCJpcCI6IjEyOS4yMTMueHh4Lnh4eCIsImtleSI6Im1mNWtqdGZpbTFrdDlzdmdsZWwydm14dTZmZDVqIiwidHlwZSI6ImxpdmUiLCJleHAiOiIyMDI3LTEyLTMxIn0="; // sebgbx_v1_... from Dev V8 - works for everyone
+var DEFAULT_API_KEY="sebgbx_v1_eyJ2IjoxLCJpcCI6IjEyOS4yMTMueHh4Lnh4eCIsImtleSI6Im1mNWtqdGZpbTFrdDlzdmdsZWwydm14dTZmZDVqIiwidHlwZSI6ImxpdmUiLCJleHAiOiIyMDI3LTEyLTMxIn0=";
 var DEFAULT_SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var DEFAULT_SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-// ===== STATE =====
-var isSignUp=false, contacts=[], currentCall=null, callInterval=null, callSec=0, isPaused=false;
-function getSB(){return {url:localStorage.getItem('seb_future_sb_url')||DEFAULT_SB_URL, key:localStorage.getItem('seb_future_sb_key')||DEFAULT_SB_KEY};}
+var isSignUp=false,contacts=[],currentCall=null,callInterval=null,callSec=0,isPaused=false,myPhone="",ringAudio=null,incomingCallId=null,pollInterval=null,localStream=null,peerConn=null;
+var TONES=[{id:1,name:"1. Classic Bell",freq:880,pattern:[800,700]},{id:2,name:"2. Digital Beep",freq:1200,pattern:[300,300]},{id:3,name:"3. Soft Chime",freq:660,pattern:[1000,1000]},{id:4,name:"4. Loud Alarm",freq:440,pattern:[500,300]},{id:5,name:"5. WhatsApp Style",freq:1000,pattern:[400,400,400,800]},{id:6,name:"6. iPhone Style",freq:950,pattern:[600,400,600,400]},{id:7,name:"7. Deep Bass",freq:220,pattern:[900,600]},{id:8,name:"8. High Pitch",freq:1500,pattern:[400,200]},{id:9,name:"9. Melody",freq:770,pattern:[300,200,300,200,600,500]},{id:10,name:"10. Urgent",freq:1100,pattern:[200,200,200,200,200,500]}];
+var selectedTone=parseInt(localStorage.getItem('seb_tone')||"1"); var vibOn=localStorage.getItem('seb_vib')!=="off"; var vibPattern=localStorage.getItem('seb_vib_pattern')||"short";
+function getSB(){return{url:localStorage.getItem('seb_future_sb_url')||DEFAULT_SB_URL,key:localStorage.getItem('seb_future_sb_key')||DEFAULT_SB_KEY};}
 function getKey(){return localStorage.getItem('seb_future_api_key')||DEFAULT_API_KEY;}
 function toggleEye(){var p=document.getElementById('authPass');p.type=p.type==="password"?"text":"password";}
-function switchAuth(){isSignUp=!isSignUp;document.getElementById('authTitle').innerText=isSignUp?"📝 Sign Up":"🔐 Login";document.getElementById('authBtn').innerText=isSignUp?"✅ Create Account":"➡️ Login";document.getElementById('authName').style.display=isSignUp?"block":"none";document.getElementById('authHint').innerText=isSignUp?"Create account with phone + password.":"Enter phone + password to enter.";}
-async function doAuth(){
-  var phone=document.getElementById('authPhone').value.trim();
-  var pass=document.getElementById('authPass').value;
-  var name=document.getElementById('authName').value.trim();
-  if(!phone||!pass){document.getElementById('authMsg').innerText="❌ Put phone + password";return;}
-  var sb=getSB();
-  document.getElementById('authMsg').innerText="⏳ Loading...";
-  try{
-    if(isSignUp){
-      var r=await fetch(sb.url+"/rest/v1/app_users",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({phone:phone,password:pass,name:name||phone})});
-      var j=await r.json();
-      if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");
-      localStorage.setItem('seb_user',JSON.stringify({phone:phone,name:name||phone}));
-      enterApp(name||phone,phone);
-    }else{
-      var r2=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(phone)+"&password=eq."+encodeURIComponent(pass)+"&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
-      var users=await r2.json();
-      if(!users||users.length===0) throw new Error("Wrong phone or password!");
-      localStorage.setItem('seb_user',JSON.stringify({phone:users[0].phone,name:users[0].name}));
-      enterApp(users[0].name,users[0].phone);
-    }
-  }catch(e){document.getElementById('authMsg').innerText="❌ "+e.message;}
-}
-function enterApp(name,phone){
-  document.getElementById('authScreen').style.display="none";
-  document.getElementById('mainScreen').style.display="block";
-  document.getElementById('userName').innerText=name;
-  document.getElementById('userPhone').innerText=phone;
-  loadContacts();
-}
+function switchAuth(){isSignUp=!isSignUp;document.getElementById('authTitle').innerText=isSignUp?"📝 Sign Up":"🔐 Login";document.getElementById('authBtn').innerText=isSignUp?"✅ Create Account":"➡️ Login";document.getElementById('authName').style.display=isSignUp?"block":"none";}
+async function doAuth(){var phone=document.getElementById('authPhone').value.trim(),pass=document.getElementById('authPass').value,name=document.getElementById('authName').value.trim();if(!phone||!pass){document.getElementById('authMsg').innerText="❌ Put phone + password";return;}var sb=getSB();document.getElementById('authMsg').innerText="⏳ Loading...";try{if(isSignUp){var r=await fetch(sb.url+"/rest/v1/app_users",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({phone:phone,password:pass,name:name||phone})});var j=await r.json();if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");localStorage.setItem('seb_user',JSON.stringify({phone:phone,name:name||phone}));enterApp(name||phone,phone);}else{var r2=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(phone)+"&password=eq."+encodeURIComponent(pass)+"&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});var users=await r2.json();if(!users||users.length===0) throw new Error("Wrong phone or password!");localStorage.setItem('seb_user',JSON.stringify({phone:users[0].phone,name:users[0].name}));enterApp(users[0].name,users[0].phone);}}catch(e){document.getElementById('authMsg').innerText="❌ "+e.message;}}
+function enterApp(name,phone){document.getElementById('authScreen').style.display="none";document.getElementById('mainScreen').style.display="block";document.getElementById('userName').innerText=name;document.getElementById('userPhone').innerText=phone;loadContacts();startPolling();}
 function logout(){localStorage.removeItem('seb_user');location.reload();}
-async function loadContacts(){
-  var sb=getSB();
-  document.getElementById('contactCount').innerText="Loading real contacts...";
-  // Try Supabase future_app (real contacts)
-  try{
-    var r=await fetch(sb.url+"/rest/v1/future_app?select=*&order=created_at.desc&limit=50",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
-    var data=await r.json();
-    if(Array.isArray(data)&&data.length>0){contacts=data.map(function(x){return{name:x.name,phone:x.phone,gb:x.gb};});}
-    else{contacts=[{name:"Test User 1",phone:"09000000001",gb:"10GB"},{name:"Demo Friend",phone:"09000000002",gb:"5GB"}];}
-  }catch(e){contacts=[{name:"Test User 1",phone:"09000000001",gb:"10GB"}];}
-  renderContacts(contacts);
-}
-function renderContacts(list){
-  document.getElementById('contactCount').innerText=list.length+" contacts • Real";
-  var h="";
-  list.forEach(function(c,i){
-    var letter=(c.name||"?").charAt(0).toUpperCase();
-    h+='<div class="contact"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">'+letter+'</div><div><b>'+c.name+'</b><br><span style="font-size:12px;color:#C4B5FD">'+c.phone+' • '+(c.gb||"")+'</span></div></div><button class="callbtn" onclick="startCall('+i+')">📞</button></div>';
-  });
-  document.getElementById('contactList').innerHTML=h||"<p style='color:#C4B5FD;margin-top:10px'>No contacts yet. Add one below.</p>";
-}
-function filterContacts(){
-  var q=document.getElementById('searchInput').value.toLowerCase();
-  var f=contacts.filter(function(c){return (c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q);});
-  renderContacts(f);
-}
-async function saveContact(){
-  var name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim(),gb=document.getElementById('cGb').value.trim();
-  if(!name||!phone){document.getElementById('saveMsg').innerText="❌ Put name + phone";return;}
-  var sb=getSB();
-  try{
-    await fetch(sb.url+"/rest/v1/future_app",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({name:name,phone:phone,gb:gb,api_key_used:getKey().slice(0,20)})});
-    document.getElementById('saveMsg').innerText="✅ Saved for everyone!";
-    document.getElementById('cName').value="";document.getElementById('cPhone').value="";document.getElementById('cGb').value="";
-    loadContacts();
-  }catch(e){document.getElementById('saveMsg').innerText="❌ "+e.message;}
-}
-// ===== CALL - PICK / SNUB / PAUSE / END ONLY =====
-function startCall(idx){
-  var c=contacts[idx]; if(!c) return;
-  currentCall=c; callSec=0; isPaused=false;
-  document.getElementById('callAvatar').innerText=(c.name||"?").charAt(0).toUpperCase();
-  document.getElementById('callName').innerText=c.name;
-  document.getElementById('callPhone').innerText=c.phone+" • "+(c.gb||"");
-  document.getElementById('callStatus').innerText="📞 Calling...";
-  document.getElementById('callTimer').innerText="00:00";
-  document.getElementById('incomingActions').style.display="none";
-  document.getElementById('ongoingActions').style.display="flex";
-  document.getElementById('callScreen').classList.add('show');
-  startTimer();
-  // Simulate incoming after 2s for demo: show Pick/Snub if you want - comment out if real call
-  // setTimeout(function(){document.getElementById('callStatus').innerText="📲 Incoming call...";document.getElementById('incomingActions').style.display="flex";document.getElementById('ongoingActions').style.display="none";},2000);
-}
-function pickCall(){
-  document.getElementById('callStatus').innerText="✅ Call Connected — Talking...";
-  document.getElementById('incomingActions').style.display="none";
-  document.getElementById('ongoingActions').style.display="flex";
-  startTimer();
-}
-function snubCall(){
-  document.getElementById('callStatus').innerText="🚫 Call Snubbed / Declined";
-  setTimeout(endCall,800);
-}
-function togglePause(){
-  isPaused=!isPaused;
-  document.getElementById('callStatus').innerText=isPaused?"⏸️ Call Paused — On Hold":"✅ Call Resumed — Talking...";
-  document.getElementById('pauseLabel').innerText=isPaused?"RESUME":"PAUSE";
-  document.getElementById('pauseBtn').innerHTML=(isPaused?"▶":"⏸")+'<div style="font-size:10px" id="pauseLabel">'+(isPaused?"RESUME":"PAUSE")+'</div>';
-}
-function endCall(){
-  clearInterval(callInterval);
-  document.getElementById('callScreen').classList.remove('show');
-  currentCall=null;
-}
-function startTimer(){
-  clearInterval(callInterval);
-  callInterval=setInterval(function(){
-    if(isPaused) return;
-    callSec++;
-    var m=String(Math.floor(callSec/60)).padStart(2,'0'), s=String(callSec%60).padStart(2,'0');
-    document.getElementById('callTimer').innerText=m+":"+s;
-  },1000);
-}
-// ===== HAMBURGER LOCKED =====
-function openDrawer(){document.getElementById('drawer').classList.add('open');}
-function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
-function unlockDrawer(){
-  if(document.getElementById('adminCode').value===ADMIN_CODE){
-    document.getElementById('lockArea').style.display="none";document.getElementById('secretArea').style.display="block";
-    document.getElementById('secretDevKey').value=localStorage.getItem('seb_future_api_key')||DEFAULT_API_KEY;
-    document.getElementById('sbUrl').value=localStorage.getItem('seb_future_sb_url')||DEFAULT_SB_URL;
-    document.getElementById('sbKey').value=localStorage.getItem('seb_future_sb_key')||DEFAULT_SB_KEY;
-  }else{document.getElementById('lockMsg').innerText="❌ Wrong code!";document.getElementById('lockMsg').style.color="#FF3B30";}
-}
-function lockAgain(){document.getElementById('secretArea').style.display="none";document.getElementById('lockArea').style.display="block";document.getElementById('adminCode').value="";closeDrawer();}
-function saveSecret(){localStorage.setItem('seb_future_sb_url',document.getElementById('sbUrl').value);localStorage.setItem('seb_future_sb_key',document.getElementById('sbKey').value);localStorage.setItem('seb_future_api_key',document.getElementById('secretDevKey').value);document.getElementById('secretStatus').innerText="✅ Secret saved! Works for everyone.";}
-window.onload=function(){
-  var u=localStorage.getItem('seb_user');
-  if(u){var j=JSON.parse(u);enterApp(j.name,j.phone);}
-};
-</script>
-</body></html>
+async function loadContacts(){var sb=getSB();document.getElementById('contactCount').innerText="Loading real contacts...";try{var r=await fetch(sb.url+"/rest/v1/future_app?select=*&order=created_at.desc&limit=50",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});var data=await r.json();if(Array.isArray(data)&&data.length>0){contacts=data.map(function(x){return{name:x.name,phone:x.phone,gb:x.gb};});}else{contacts=[{name:"Test User 1",phone:"09000000001",gb:"10GB"}];}}catch(e){contacts=[{name:"Test User 1",phone:"09000000001",gb:"10GB"}];}renderContacts(contacts);}
+function renderContacts(list){document.getElementById('contactCount').innerText=list.length+" contacts • Real";var h="";list.forEach(function(c,i){var letter=(c.name||"?").charAt(0).toUpperCase();h+='<div class="contact"><div style="display:flex;gap:12px;align-items:center"><div class="avatar">'+letter+'</div><div><b>'+c.name+'</b><br><span style="font-size:12px;color:#C4B5FD">'+c.phone+' • '+(c.gb||"")+'</span></div></div><div style="display:flex;gap:6px"><button class="callbtn" onclick="startCall('+i+')">📞</button><a href="tel:'+c.phone+'"><button class="callbtn" style="background:#FF9500">📱</button></a></div></div>';});document.getElementById('contactList').innerHTML=h;}
+function filterContacts(){var q=document.getElementById('searchInput').value.toLowerCase();var f=contacts.filter(function(c){return (c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q);});renderContacts(f);}
+async function saveContact(){var name=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim(),gb=document.getElementById('cGb').value.trim();if(!name||!phone){document.getElementById('saveMsg').innerText="❌ Put name + phone";return;}var sb=getSB();try{await fetch(sb.url+"/rest/v1/future_app",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({name:name,phone:phone,gb:gb,api_key_used:getKey().slice(0,20)})});document.getElementById('saveMsg').innerText="✅ Saved for everyone!";document.getElementById('cName').value="";document.getElementById('cPhone').value="";document.getElementById('cGb').value="";loadContacts();}catch(e){document.getElementById('saveMsg').innerText="❌ "+e.message;}}
+function startCall(idx){var c=contacts[idx];if(!c)return;currentCall=c;callSec=0;isPaused=false;document.getElementById('callAvatar').innerText=(c.name||"?").charAt(0).toUpperCase();document.getElementById('callName').innerText=c.name;document.getElementById('callPhone').innerText=c.phone+" • "+(c.gb||"");document.getElementById('callStatus').innerText="📞 Calling... Waiting for pick...";document.getElementById('callTimer').innerText="00:00";document.getElementById('incomingActions').style.display="none";document.getElementById('ongoingActions').style.display="flex";document.getElementById('callScreen').classList.add('show');sendCallSignal(c,"calling");}
+function pickCall(){stopRingTone();document.getElementById('incomingPopup').style.display="none";document.getElementById('callStatus').innerText="✅ Call Connected — Talking...";document.getElementById('incomingActions').style.display="none";document.getElementById('ongoingActions').style.display="flex";startTimer();if(incomingCallId){var sb=getSB();fetch(sb.url+"/rest/v1/calls?id=eq."+incomingCallId,{method:"PATCH",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({status:"picked"})});incomingCallId=null;}startWebRTC();}
+function snubCall(){stopRingTone();document.getElementById('incomingPopup').style.display="none";document.getElementById('callStatus').innerText="🚫 Call Snubbed";if(incomingCallId){var sb=getSB();fetch(sb.url+"/rest/v1/calls?id=eq."+incomingCallId,{method:"PATCH",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({status:"snubbed"})});incomingCallId=null;}setTimeout(endCall,800);}
+function togglePause(){isPaused=!isPaused;document.getElementById('callStatus').innerText=isPaused?"⏸️ Call Paused — On Hold":"✅ Call Resumed — Talking...";document.getElementById('pauseLabel').innerText=isPaused?"RESUME":"PAUSE";document.getElementById('pauseBtn').innerHTML=(isPaused?"▶":"⏸")+'<div style="font-size:10px" id="pauseLabel">'+(isPaused?"RESUME":"PAUSE")+'</div>';}
+function endCall(){stopRingTone();clearInterval(callInterval);document.getElementById('callScreen').classList.remove('show');document.getElementById('incomingPopup').style.display="none";if(currentCall) sendCallSignal(currentCall,"ended");currentCall=null;incomingCallId=null;}
+function startTimer(){clearInterval(callInterval);callSec=0;document.getElementById('callTimer').innerText="00:00";callInterval=setInterval(function(){if(isPaused)return;callSec++;var m=String(Math.floor(callSec/60)).padStart(2,'0'),s=String(callSec%60).padStart(2,'0');document.getElementById('callTimer').innerText=m+":"+s;},1000);}
+async function sendCallSignal(c,status){var sb=getSB();var u=JSON.parse(localStorage.getItem('seb_user')||'{}');try{await fetch(sb.url+"/rest/v1/calls",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({from_phone:u.phone||"unknown",from_name:u.name||"Unknown",to_phone:c.phone,status:status})});}catch(e){}}
+function startPolling(){if(pollInterval)return;var u=JSON.parse(localStorage.getItem('seb_user')||'{}');myPhone=u.phone||"";if(!myPhone)return;pollInterval=setInterval(async function(){var sb=getSB();try{var r=await fetch(sb.url+"/rest/v1/calls?to_phone=eq."+encodeURIComponent(myPhone)+"&status=eq.calling&order=created_at.desc&limit=1",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});var arr=await r.json();if(arr&&arr.length>0){var call=arr[0];if(call.from_phone===myPhone)return;if(incomingCallId===call.id)return;incomingCallId=call.id;currentCall={name:call.from_name,phone:call.from_phone,gb:""};document.getElementById('callAvatar').innerText=(call.from_name||"?").charAt(0).toUpperCase();document.getElementById('callName').innerText=call.from_name;document.getElementById('callPhone').innerText=call.from_phone+" • Incoming...";document.getElementById('callStatus').innerText="📲 Incoming Call...";document.getElementById('callTimer').innerText="00:00";document.getElementById('incomingActions').style.display="flex";document.getElementById('ongoingActions').style.display="none";document.getElementById('callScreen').classList.add('show');playRingTone();}}catch(e){}},2000);}
+function renderTones(){var h="";TONES.forEach(function(t){var sel=selectedTone===t.id?"✅ ":"";var bg=selectedTone===t.id?"#FF2D95":"#120A2E";h+='<div onclick="selectTone('+t.id+')" style="background:'+bg+';padding:12px;border-radius:12px;margin-top:8px;cursor:pointer;display:flex;justify-content:space-between"><span>'+sel+t.name+'</span><span>▶️</span></div>';});document.getElementById('toneList').innerHTML=h;document.getElementById('vibOn').checked=vibOn;document.getElementById('vibPattern').value=vibPattern;}
+function selectTone(id){selectedTone=id;localStorage.setItem('seb_tone',id);renderTones();playTonePreview(id);}
+function getTone(){return TONES.find(function(t){return t.id===selectedTone;})||TONES[0];}
+function playTonePreview(id){var t=TONES.find(function(x){return x.id===id;})||TONES[0];playToneFreq(t.freq,t.pattern[0]);doVibrate();document.getElementById('settingsMsg').innerText="🔔 Playing: "+t.name;}
+function playToneFreq(freq,dur){try{var ctx=new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=freq;g.gain.value=0.25;o.sta
