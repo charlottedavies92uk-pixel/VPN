@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEBGBX Developer</title>
+<title>SEBGBX Developer V2</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#0D0620;color:#fff;font-family:Arial}
@@ -20,59 +20,69 @@ pre{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;font-size
 </head>
 <body>
 <div class="app">
-<div class="logo">SEB<span>GBX</span> <span style="font-size:13px;color:#aaa">Developer</span></div>
-<p style="font-size:13px;color:#C4B5FD;margin-top:6px">Build future apps with SEBGBX API. Test + Live keys. READ ONLY.</p>
-<span class="badge" id="apiBadge">API: ON</span>
+<div class="logo">SEB<span>GBX</span> <span style="font-size:13px;color:#aaa">Developer V2</span></div>
+<p style="font-size:13px;color:#C4B5FD;margin-top:6px">Strong key = VPS IP + Secret + Type inside one key.</p>
+<span class="badge">API: ON • V2 STRONG</span>
 
-<div class="card"><h2>🧪 1. Get Test Key</h2><p>For testing future app. Fake data only.</p><div class="keybox" id="testMask">Not generated yet</div><button class="btn" onclick="genKey('test')">✨ Generate Test Key</button><button class="btn green" onclick="copyKey('test')">📋 Copy Test Key</button></div>
+<div class="card"><h2>🌐 VPS IP</h2><p>Put your VPS IP here. E go enter inside the strong key.</p><input id="vpsIp" value="129.213.xxx.xxx" placeholder="e.g 129.213.45.67"><button class="btn" onclick="saveVps()">💾 Save VPS IP</button></div>
 
-<div class="card"><h2>🔐 2. Get Live Key</h2><p>For real app. Real VPS data. Keep secret.</p><div class="keybox" id="liveMask">Not generated yet</div><button class="btn" onclick="genKey('live')">✨ Generate Live Key</button><button class="btn pink" onclick="copyKey('live')">📋 Copy Live Key</button></div>
+<div class="card"><h2>🧪 1. Get Test Key (V2)</h2><p>Fake data only. Format: sebgbx_v1_...</p><div class="keybox" id="testMask">Not generated yet</div><button class="btn" onclick="genKey('test')">✨ Generate Strong Test Key</button><button class="btn green" onclick="copyKey('test')">📋 Copy Test Key</button></div>
 
-<div class="card"><h2>🧪 3. Test API Now</h2><p>Paste any key, tap Test, e go try fetch friends from Supabase.</p><input id="testKeyInput" placeholder="Paste sebgbx_test_... or sebgbx_live_..."><button class="btn purple" onclick="testApi()">⚡ Test Connection</button><div class="keybox" id="testResult">Result go show here...</div></div>
+<div class="card"><h2>🔐 2. Get Live Key (V2)</h2><p>Real data. Keep secret. Format: sebgbx_v1_...</p><div class="keybox" id="liveMask">Not generated yet</div><button class="btn" onclick="genKey('live')">✨ Generate Strong Live Key</button><button class="btn pink" onclick="copyKey('live')">📋 Copy Live Key</button></div>
 
-<div class="card"><h2>📦 4. How Future App Go Use Am</h2><p>Copy this code for any new app:</p><pre id="exampleCode">// SEBGBX API - Example
-var SB_URL="PASTE_YOUR_URL_HERE";
-var SB_KEY="PASTE_YOUR_ANON_KEY_HERE";
-var API_KEY="PASTE_TEST_OR_LIVE_KEY_HERE";
+<div class="card"><h2>🧪 3. Test API Now</h2><p>Paste any sebgbx_v1_ key, e go decode am + test Supabase.</p><input id="testKeyInput" placeholder="Paste sebgbx_v1_..."><button class="btn purple" onclick="testApi()">⚡ Test Connection</button><div class="keybox" id="testResult">Result go show here...</div></div>
 
-// GET friends (READ ONLY)
-fetch(SB_URL+"/rest/v1/friends?select=*",{
-  headers:{
-    apikey: SB_KEY,
-    Authorization: "Bearer "+SB_KEY,
-    "X-SEBGBX-Key": API_KEY
-  }
+<div class="card"><h2>📦 4. How Future App Go Use Am</h2><p>Future app go decode key, get IP + secret, then connect:</p><pre id="exampleCode">// SEBGBX V2 - Decode strong key
+var strongKey = "PASTE_SEBGBX_V1_KEY";
+var encoded = strongKey.replace("sebgbx_v1_","");
+var data = JSON.parse(atob(encoded));
+// data = {v:1, ip:"129.213...", key:"secret...", type:"live", exp:"2027-12-31"}
+
+var VPS_IP = data.ip;
+var API_SECRET = data.key;
+
+// Then fetch free data
+fetch("http://"+VPS_IP+":3000/data",{
+  headers:{"X-SEBGBX-Key": API_SECRET}
 }).then(r=>r.json()).then(console.log);</pre><button class="btn" onclick="copyExample()">📋 Copy Example Code</button></div>
-
-<div class="card"><h2>📚 API Docs</h2><p><b style="color:#fff">GET /friends</b> — Get all friends<br><b style="color:#fff">GET /friends?name=ada</b> — Get one friend<br><b style="color:#fff">POST /friends</b> — Only Admin fit create (no be future app)<br><br>✅ READ ONLY for future apps<br>❌ No delete, ❌ No create user</p></div>
 </div>
 <div class="toast" id="toast"></div>
 <script>
 var SB_URL="PASTE_YOUR_URL_HERE";
 var SB_KEY="PASTE_YOUR_ANON_KEY_HERE";
-var keys=JSON.parse(localStorage.getItem('seb_keys')||'{}');
+var keys=JSON.parse(localStorage.getItem('seb_keys_v2')||'{}');
+var savedVps=localStorage.getItem('seb_vps_ip');
+if(savedVps) document.getElementById('vpsIp').value=savedVps;
 function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
-function mask(k){return k.slice(0,14)+"****"+k.slice(-4);}
+function mask(k){return k.slice(0,18)+"****"+k.slice(-6);}
 function renderKeys(){
   document.getElementById('testMask').innerText=keys.test?mask(keys.test):"Not generated yet";
   document.getElementById('liveMask').innerText=keys.live?mask(keys.live):"Not generated yet";
 }
+function saveVps(){var ip=document.getElementById('vpsIp').value.trim(); if(!ip){showToast('Put VPS IP first!');return;} localStorage.setItem('seb_vps_ip',ip); showToast('💾 VPS IP saved!');}
 function genKey(type){
-  var k='sebgbx_'+type+'_'+Math.random().toString(36).substring(2,14)+Math.random().toString(36).substring(2,14);
-  keys[type]=k; localStorage.setItem('seb_keys',JSON.stringify(keys)); renderKeys(); showToast('✅ '+type+' key generated!');
+  var vpsIP=document.getElementById('vpsIp').value.trim()||"129.213.xxx.xxx";
+  localStorage.setItem('seb_vps_ip',vpsIP);
+  var secret=Math.random().toString(36).substring(2,14)+Math.random().toString(36).substring(2,14)+Date.now().toString(36);
+  var payload={v:1,ip:vpsIP,key:secret,type:type,exp:"2027-12-31"};
+  var encoded=btoa(JSON.stringify(payload));
+  var k='sebgbx_v1_'+encoded;
+  keys[type]=k; localStorage.setItem('seb_keys_v2',JSON.stringify(keys)); renderKeys(); showToast('✅ Strong '+type+' key generated!');
 }
 function copyKey(type){ if(!keys[type]){showToast('Generate first!');return;} if(navigator.clipboard) navigator.clipboard.writeText(keys[type]); showToast('📋 '+type+' key copied!'); }
 async function testApi(){
   var k=document.getElementById('testKeyInput').value.trim();
   if(!k){showToast('Paste key first!');return;}
-  if(k.indexOf('sebgbx_')!==0){document.getElementById('testResult').innerText="❌ Invalid key. Must start with sebgbx_test_ or sebgbx_live_";return;}
-  document.getElementById('testResult').innerText="⏳ Testing...";
-  if(SB_URL.indexOf('PASTE')!==-1){document.getElementById('testResult').innerText="⚠️ Paste SB_URL + SB_KEY for top of code first, then test again.";return;}
+  if(k.indexOf('sebgbx_v1_')!==0){document.getElementById('testResult').innerText="❌ Invalid. Must start with sebgbx_v1_";return;}
   try{
+    var data=JSON.parse(atob(k.replace('sebgbx_v1_','')));
+    var info="✅ VALID STRONG KEY!\nType: "+data.type.toUpperCase()+"\nVPS IP: "+data.ip+"\nSecret: "+data.key.slice(0,6)+"****\nExpiry: "+data.exp+"\n\nTesting Supabase...";
+    document.getElementById('testResult').innerText=info;
+    if(SB_URL.indexOf('PASTE')!==-1){document.getElementById('testResult').innerText=info+"\n⚠️ Paste SB_URL + SB_KEY for top of code first.";return;}
     var res=await fetch(SB_URL+"/rest/v1/friends?select=*&limit=2",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
-    var data=await res.json();
-    document.getElementById('testResult').innerText="✅ SUCCESS! API dey work.\nKey type: "+(k.indexOf('test')!==-1?"TEST (fake)":"LIVE (real)")+"\nFriends found: "+(Array.isArray(data)?data.length:0)+"\nSample: "+JSON.stringify(data).slice(0,200);
-  }catch(e){document.getElementById('testResult').innerText="❌ Failed: "+e.message;}
+    var friends=await res.json();
+    document.getElementById('testResult').innerText=info+"\n✅ Supabase Connected! Friends: "+(Array.isArray(friends)?friends.length:0);
+  }catch(e){document.getElementById('testResult').innerText="❌ Failed decode: "+e.message;}
 }
 function copyExample(){ var t=document.getElementById('exampleCode').innerText; if(navigator.clipboard) navigator.clipboard.writeText(t); showToast('📋 Example copied!'); }
 renderKeys();
