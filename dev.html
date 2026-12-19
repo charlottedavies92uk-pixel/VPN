@@ -1,65 +1,65 @@
 <!DOCTYPE html>
 <html><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SEBGBX Developer V6</title>
+<title>SEBGBX Developer V7</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#0D0620;color:#fff;font-family:Arial}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#0D0620;color:#fff;font-family:Arial;overscroll-behavior:none}
 .app{max-width:420px;margin:0 auto;padding:16px 16px 40px}
 .logo{font-size:26px;font-weight:900;text-align:center}.logo span{color:#FF2D95}
 .card{background:#221243;border-radius:20px;padding:16px;margin-top:14px}
 .card h2{font-size:18px}.card p{font-size:13px;color:#C4B5FD;margin-top:4px;line-height:1.5}
 .btn{width:100%;padding:13px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:10px;background:#fff;color:#111}
 .btn.green{background:#00B15C;color:#fff}.btn.pink{background:#FF2D95;color:#fff}.btn.purple{background:#6C3BFF;color:#fff}.btn.red{background:#FF3B30;color:#fff}.btn.grey{background:#333;color:#fff}
+.btn:disabled{opacity:.4}
 input{width:100%;padding:12px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px}
 .keybox{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;word-break:break-all;font-size:12px;font-family:monospace}
 pre{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;font-size:11px;overflow-x:auto;color:#A7F3D0;white-space:pre-wrap}
-.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:30px;font-weight:800;font-size:13px;display:none}.toast.show{display:block}
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:12px 18px;border-radius:30px;font-weight:800;font-size:13px;display:none;z-index:99}.toast.show{display:block}
 .badge{display:inline-block;background:#00B15C;padding:5px 10px;border-radius:20px;font-size:11px;margin-top:8px}
-.pattern-wrap{display:flex;flex-direction:column;align-items:center;margin-top:12px}
-.pattern-grid{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(3,70px);gap:6px;touch-action:none}
-.dot{width:70px;height:70px;border-radius:50%;background:#120A2E;border:2px solid #444;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;user-select:none}
-.dot.active{background:#FF2D95;border-color:#FF2D95;transform:scale(1.1)}
-.pattern-dots{letter-spacing:8px;font-size:20px;margin-top:10px;color:#FFD700}
+/* PATTERN V7 - small dots + lines */
+.pattern-box{position:relative;width:260px;height:260px;margin:16px auto 8px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pattern-grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.dot-wrap{display:flex;align-items:center;justify-content:center}
+.dot{width:22px;height:22px;border-radius:50%;background:#444;border:2px solid #777;pointer-events:none;transition:all .15s}
+.dot.active{background:#FF2D95;border-color:#FF2D95;transform:scale(1.6);box-shadow:0 0 14px #FF2D95}
+.dot.hit{background:#6C3BFF;border-color:#fff;transform:scale(1.3)}
+#patternCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pattern-info{text-align:center;font-size:13px;color:#FFD700;margin-top:6px;user-select:none}
 .shake{animation:shake .4s}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
 <div class="app">
-<div class="logo">SEB<span>GBX</span> <span style="font-size:13px;color:#aaa">Developer V6</span></div>
+<div class="logo">SEB<span>GBX</span> <span style="font-size:13px;color:#aaa">Developer V7</span></div>
 <p style="text-align:center;font-size:13px;color:#C4B5FD;margin-top:6px">No email. No password. Just Pattern.</p>
 
-<!-- PATTERN LOGIN / SIGNUP -->
 <div class="card" id="patternCard">
 <h2 id="patternTitle">🔒 Draw Pattern to Sign Up</h2>
-<p id="patternHint">First time: Draw pattern to create account. Next time: Draw same pattern to login.</p>
-<div class="pattern-wrap" id="patternWrap">
+<p id="patternHint">Draw pattern, then tap button below to confirm.</p>
+<div class="pattern-box" id="patternBox">
+<canvas id="patternCanvas" width="260" height="260"></canvas>
 <div class="pattern-grid" id="patternGrid">
-<div class="dot" data-n="1">•</div><div class="dot" data-n="2">•</div><div class="dot" data-n="3">•</div>
-<div class="dot" data-n="4">•</div><div class="dot" data-n="5">•</div><div class="dot" data-n="6">•</div>
-<div class="dot" data-n="7">•</div><div class="dot" data-n="8">•</div><div class="dot" data-n="9">•</div>
+<div class="dot-wrap"><div class="dot" data-n="1"></div></div><div class="dot-wrap"><div class="dot" data-n="2"></div></div><div class="dot-wrap"><div class="dot" data-n="3"></div></div>
+<div class="dot-wrap"><div class="dot" data-n="4"></div></div><div class="dot-wrap"><div class="dot" data-n="5"></div></div><div class="dot-wrap"><div class="dot" data-n="6"></div></div>
+<div class="dot-wrap"><div class="dot" data-n="7"></div></div><div class="dot-wrap"><div class="dot" data-n="8"></div></div><div class="dot-wrap"><div class="dot" data-n="9"></div></div>
 </div>
-<div class="pattern-dots" id="patternDots">○ ○ ○ ○</div>
-<p style="font-size:12px;margin-top:8px" id="patternStatus">Connect at least 4 dots</p>
 </div>
-<button class="btn grey" onclick="resetPattern()">↩️ Reset Drawing</button>
+<div class="pattern-info" id="patternInfo">● ○ ○ ○ — Draw at least 4 dots</div>
+<p style="text-align:center;font-size:12px;color:#C4B5FD;margin-top:4px" id="patternStatus">Your pattern: —</p>
+<button class="btn pink" id="confirmBtn" onclick="confirmPattern()" disabled>🔒 Sign Up With This Pattern</button>
+<button class="btn grey" onclick="resetPattern()">↩️ Clear Drawing</button>
 <button class="btn red" onclick="forgetPattern()" id="forgetBtn" style="display:none">🗑️ Forget Pattern / Create New</button>
 </div>
 
-<!-- DEV PANEL -->
 <div id="devPanel" style="display:none">
-<div class="card"><p>✅ Pattern unlocked<br><span style="font-size:12px;color:#C4B5FD">Your pattern = your login</span></p><button class="btn grey" onclick="lockAgain()">🔒 Lock Again</button></div>
-<span class="badge">API: ON • V6 • PATTERN ONLY</span>
+<div class="card"><p>✅ Pattern unlocked</p><button class="btn grey" onclick="lockAgain()">🔒 Lock Again</button></div>
+<span class="badge">API: ON • V7 • PATTERN ONLY</span>
 <div class="card"><h2>🌐 VPS IP</h2><input id="vpsIp" value="129.213.xxx.xxx"><button class="btn" onclick="saveVps()">💾 Save VPS IP</button></div>
 <div class="card"><h2>🧪 1. Test Key</h2><div class="keybox" id="testMask">Not generated yet</div><button class="btn" onclick="genKey('test')">✨ Generate Strong Test Key</button><button class="btn green" onclick="copyKey('test')">📋 Copy Test Key</button><button class="btn red" onclick="revokeKey('test')">🗑️ Kill Test Key</button></div>
 <div class="card"><h2>🔐 2. Live Key</h2><div class="keybox" id="liveMask">Not generated yet</div><button class="btn" onclick="genKey('live')">✨ Generate Strong Live Key</button><button class="btn pink" onclick="copyKey('live')">📋 Copy Live Key</button><button class="btn red" onclick="revokeKey('live')">🗑️ Kill Live Key</button></div>
 <div class="card"><h2>🧪 3. Test API</h2><input id="testKeyInput" placeholder="Paste sebgbx_v1_..."><button class="btn purple" onclick="testApi()">⚡ Test Connection</button><div class="keybox" id="testResult">Result go show here...</div></div>
-<div class="card"><h2>📦 4. How Future App Go Use Am</h2><pre id="exampleCode">// SEBGBX V6 - Decode strong key
-var strongKey="PASTE_SEBGBX_V1_KEY";
-var data=JSON.parse(atob(strongKey.replace("sebgbx_v1_","")));
-var VPS_IP=data.ip; var API_SECRET=data.key;
-fetch("http://"+VPS_IP+":3000/data",{headers:{"X-SEBGBX-Key":API_SECRET}}).then(r=>r.json()).then(console.log);</pre><button class="btn" onclick="copyExample()">📋 Copy Example Code</button></div>
 </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -67,50 +67,84 @@ fetch("http://"+VPS_IP+":3000/data",{headers:{"X-SEBGBX-Key":API_SECRET}}).then(
 var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
 var keys=JSON.parse(localStorage.getItem('seb_keys_v2')||'{}');
-var patternCurrent=[], patternDrawing=false, patternFirst=null;
+var patternCurrent=[], patternDrawing=false, patternFirst=null, lastPos=null;
+var canvas=document.getElementById('patternCanvas'); var ctx=canvas.getContext('2d');
 function showToast(m){var t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2500);}
 function mask(k){return k.slice(0,18)+"****"+k.slice(-6);}
 function renderKeys(){document.getElementById('testMask').innerText=keys.test?mask(keys.test):"Not generated yet";document.getElementById('liveMask').innerText=keys.live?mask(keys.live):"Not generated yet";}
-function updatePatternTitle(){
+function updateTitle(){
   var saved=localStorage.getItem('seb_pattern_dev');
-  document.getElementById('patternTitle').innerText=saved?"🔒 Draw Pattern to Login":"🔒 Draw Pattern to Sign Up";
-  document.getElementById('patternHint').innerText=saved?"Draw your pattern to login":"First time: Draw pattern to create account. E go save for this phone.";
-  document.getElementById('forgetBtn').style.display=saved?"block":"none";
+  var isLogin=!!saved;
+  document.getElementById('patternTitle').innerText=isLogin?"🔒 Draw Pattern to Login":"🔒 Draw Pattern to Sign Up";
+  document.getElementById('patternHint').innerText=isLogin?"Draw your pattern, then tap Login button.":"First time: Draw pattern, then tap Sign Up button. E go save.";
+  document.getElementById('confirmBtn').innerText=isLogin?"🔓 Login With This Pattern":"🔒 Sign Up With This Pattern";
+  document.getElementById('forgetBtn').style.display=isLogin?"block":"none";
 }
-function lockAgain(){document.getElementById('devPanel').style.display="none";document.getElementById('patternCard').style.display="block"; resetPattern(); updatePatternTitle(); showToast('🔒 Locked');}
-function forgetPattern(){localStorage.removeItem('seb_pattern_dev'); patternFirst=null; updatePatternTitle(); resetPattern(); showToast('Pattern forgotten. Draw new one.');}
-function resetPattern(){patternCurrent=[]; patternDrawing=false; document.querySelectorAll('.dot').forEach(function(d){d.classList.remove('active');}); document.getElementById('patternDots').innerText="○ ○ ○ ○"; document.getElementById('patternStatus').innerText="Connect at least 4 dots";}
-function addDot(el){
-  var n=el.getAttribute('data-n');
-  if(patternCurrent.indexOf(n)!==-1) return;
-  patternCurrent.push(n); el.classList.add('active');
-  document.getElementById('patternDots').innerText=patternCurrent.map(function(){return "●";}).join(" ");
-  document.getElementById('patternStatus').innerText="Drawing: "+patternCurrent.join("-");
-  if(patternCurrent.length>=9) finishPattern();
+function getDotCenter(n){
+  var box=document.getElementById('patternBox').getBoundingClientRect();
+  var el=document.querySelector('.dot[data-n="'+n+'"]').getBoundingClientRect();
+  return {x: el.left-box.left+el.width/2, y: el.top-box.top+el.height/2};
 }
-function finishPattern(){
-  if(patternCurrent.length<4){document.getElementById('patternStatus').innerText="❌ Too short! Min 4 dots."; var w=document.getElementById('patternWrap'); w.classList.add('shake'); setTimeout(function(){w.classList.remove('shake'); resetPattern();},500); return;}
+function drawLines(){
+  ctx.clearRect(0,0,260,260);
+  if(patternCurrent.length<1) return;
+  ctx.strokeStyle="#FF2D95"; ctx.lineWidth=4; ctx.lineCap="round"; ctx.lineJoin="round";
+  ctx.beginPath();
+  var p0=getDotCenter(patternCurrent[0]); ctx.moveTo(p0.x,p0.y);
+  for(var i=1;i<patternCurrent.length;i++){var p=getDotCenter(patternCurrent[i]); ctx.lineTo(p.x,p.y);}
+  if(lastPos) ctx.lineTo(lastPos.x,lastPos.y);
+  ctx.stroke();
+}
+function resetPattern(){patternCurrent=[]; lastPos=null; patternDrawing=false; ctx.clearRect(0,0,260,260); document.querySelectorAll('.dot').forEach(function(d){d.classList.remove('active','hit');}); document.getElementById('patternInfo').innerText="● ○ ○ ○ — Draw at least 4 dots"; document.getElementById('patternStatus').innerText="Your pattern: —"; document.getElementById('confirmBtn').disabled=true; updateTitle();}
+function addDotByPoint(x,y){
+  var box=document.getElementById('patternBox').getBoundingClientRect();
+  var rx=x-box.left, ry=y-box.top;
+  var dots=document.querySelectorAll('.dot');
+  for(var i=0;i<dots.length;i++){
+    var r=dots[i].getBoundingClientRect();
+    var cx=r.left-box.left+r.width/2, cy=r.top-box.top+r.height/2;
+    var dist=Math.sqrt((rx-cx)*(rx-cx)+(ry-cy)*(ry-cy));
+    if(dist<38){
+      var n=dots[i].getAttribute('data-n');
+      if(patternCurrent.indexOf(n)===-1){
+        patternCurrent.push(n); dots[i].classList.add('active');
+        document.getElementById('patternInfo').innerText=patternCurrent.map(function(){return "●";}).join(" ")+" — "+patternCurrent.length+" dots";
+        document.getElementById('patternStatus').innerText="Your pattern: "+patternCurrent.join(" - ");
+        document.getElementById('confirmBtn').disabled=patternCurrent.length<4;
+      }
+      break;
+    }
+  }
+  lastPos={x:rx,y:ry}; drawLines();
+}
+function confirmPattern(){
+  if(patternCurrent.length<4){showToast('Draw at least 4 dots!');return;}
   var saved=localStorage.getItem('seb_pattern_dev');
   var cur=patternCurrent.join("-");
   if(!saved){
-    if(!patternFirst){patternFirst=cur; document.getElementById('patternStatus').innerText="✅ First draw done. Draw am AGAIN to confirm."; setTimeout(resetPattern,600); return;}
-    if(patternFirst===cur){localStorage.setItem('seb_pattern_dev',cur); patternFirst=null; showToast('✅ Pattern Sign Up done! Unlocked!'); openDev();} else {patternFirst=null; document.getElementById('patternStatus').innerText="❌ No match. Draw again."; setTimeout(resetPattern,600);}
+    if(!patternFirst){patternFirst=cur; document.getElementById('patternStatus').innerText="✅ First draw: "+cur+" — Draw am AGAIN to confirm, then tap Sign Up."; showToast('Draw am again to confirm'); setTimeout(resetPatternKeepFirst,600); return;}
+    if(patternFirst===cur){localStorage.setItem('seb_pattern_dev',cur); patternFirst=null; showToast('✅ Pattern Sign Up done!'); openDev();} else {patternFirst=null; document.getElementById('patternStatus').innerText="❌ No match. Draw again."; showToast('No match, draw again'); resetPattern();}
   } else {
-    if(saved===cur){showToast('✅ Pattern correct! Welcome back!'); openDev();} else {document.getElementById('patternStatus').innerText="❌ Wrong pattern! Try again."; var w2=document.getElementById('patternWrap'); w2.classList.add('shake'); setTimeout(function(){w2.classList.remove('shake'); resetPattern();},500);}
+    if(saved===cur){showToast('✅ Pattern correct! Welcome back!'); openDev();} else {document.getElementById('patternStatus').innerText="❌ Wrong pattern!"; var w=document.getElementById('patternBox'); w.classList.add('shake'); setTimeout(function(){w.classList.remove('shake'); resetPattern();},500); showToast('❌ Wrong pattern');}
   }
 }
+function resetPatternKeepFirst(){var f=patternFirst; resetPattern(); patternFirst=f;}
 function openDev(){document.getElementById('patternCard').style.display="none"; document.getElementById('devPanel').style.display="block"; resetPattern();}
-var grid=document.getElementById('patternGrid');
-grid.addEventListener('pointerdown',function(e){var dot=e.target.closest('.dot'); if(!dot) return; patternDrawing=true; resetPattern(); addDot(dot);});
-grid.addEventListener('pointerover',function(e){if(!patternDrawing) return; var dot=e.target.closest('.dot'); if(dot) addDot(dot);});
-document.addEventListener('pointerup',function(){if(patternDrawing){patternDrawing=false; if(patternCurrent.length>0) finishPattern();}});
+function lockAgain(){document.getElementById('devPanel').style.display="none"; document.getElementById('patternCard').style.display="block"; resetPattern(); showToast('🔒 Locked');}
+function forgetPattern(){localStorage.removeItem('seb_pattern_dev'); patternFirst=null; resetPattern(); showToast('Pattern forgotten. Draw new one.');}
+var box=document.getElementById('patternBox');
+box.addEventListener('pointerdown',function(e){e.preventDefault(); patternDrawing=true; resetPattern(); addDotByPoint(e.clientX,e.clientY);});
+box.addEventListener('pointermove',function(e){if(!patternDrawing) return; e.preventDefault(); addDotByPoint(e.clientX,e.clientY);});
+function endDraw(e){if(patternDrawing){patternDrawing=false; lastPos=null; drawLines();}}
+box.addEventListener('pointerup',endDraw); box.addEventListener('pointercancel',endDraw); box.addEventListener('pointerleave',endDraw);
+box.addEventListener('contextmenu',function(e){e.preventDefault();});
+document.addEventListener('contextmenu',function(e){if(e.target.closest('#patternBox')) e.preventDefault();});
 function cleanVps(ip){if(!ip) return "129.213.xxx.xxx"; if(ip.indexOf('sebgbx_')!==-1) ip=ip.split('sebgbx_')[0]; return ip.trim()||"129.213.xxx.xxx";}
 function saveVps(){var ip=cleanVps(document.getElementById('vpsIp').value);document.getElementById('vpsIp').value=ip;localStorage.setItem('seb_vps_ip',ip);showToast('💾 VPS IP saved!');}
 function genKey(type){var vpsIP=cleanVps(document.getElementById('vpsIp').value);document.getElementById('vpsIp').value=vpsIP;localStorage.setItem('seb_vps_ip',vpsIP);var secret=Math.random().toString(36).substring(2,14)+Math.random().toString(36).substring(2,14)+Date.now().toString(36);var payload={v:1,ip:vpsIP,key:secret,type:type,exp:"2027-12-31"};var k='sebgbx_v1_'+btoa(JSON.stringify(payload));keys[type]=k;localStorage.setItem('seb_keys_v2',JSON.stringify(keys));renderKeys();document.getElementById('testKeyInput').value="";document.getElementById('testResult').innerText="Old "+type+" key don DIE ❌. Copy NEW key.";showToast('✅ New '+type+' key! Old one DIE!');}
 function revokeKey(type){if(!keys[type]){showToast('No key!');return;}delete keys[type];localStorage.setItem('seb_keys_v2',JSON.stringify(keys));renderKeys();document.getElementById('testKeyInput').value="";document.getElementById('testResult').innerText="🗑️ "+type+" key KILLED.";showToast('🗑️ Killed!');}
 function copyKey(type){if(!keys[type]){showToast('Generate first!');return;}if(navigator.clipboard) navigator.clipboard.writeText(keys[type]);showToast('📋 Copied!');}
 async function testApi(){var k=document.getElementById('testKeyInput').value.trim();if(!k){showToast('Paste key first!');return;}if(k.indexOf('sebgbx_v1_')!==0){document.getElementById('testResult').innerText="❌ Must start with sebgbx_v1_";return;}var found=null;if(k===keys.test) found="test";if(k===keys.live) found="live";if(!found){document.getElementById('testResult').innerText="❌ OLD KEY - DON DIE! Copy NEW key.";return;}try{var data=JSON.parse(atob(k.replace('sebgbx_v1_','')));var info="✅ VALID STRONG KEY!\nType: "+data.type.toUpperCase()+"\nVPS IP: "+data.ip+"\nSecret: "+data.key.slice(0,6)+"****\nExpiry: "+data.exp+"\n\nTesting Supabase...";document.getElementById('testResult').innerText=info;if(SB_URL.indexOf('PASTE')!==-1){document.getElementById('testResult').innerText=info+"\n⚠️ Paste SB_URL + SB_KEY";return;}var res=await fetch(SB_URL+"/rest/v1/friends?select=*&limit=2",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});var friends=await res.json();document.getElementById('testResult').innerText=info+"\n✅ Supabase Connected! Friends: "+(Array.isArray(friends)?friends.length:0);}catch(e){document.getElementById('testResult').innerText="❌ Failed: "+e.message;}}
-function copyExample(){var t=document.getElementById('exampleCode').innerText; if(navigator.clipboard) navigator.clipboard.writeText(t); showToast('📋 Example copied!');}
-updatePatternTitle(); renderKeys();
+updateTitle(); renderKeys();
 </script>
 </body></html>
