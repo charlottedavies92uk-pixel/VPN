@@ -9,14 +9,15 @@ body{background:#0D0620;color:#fff;font-family:Arial;margin:0}
 .card{background:#221243;border-radius:20px;padding:18px;margin-top:16px}
 input{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px;box-sizing:border-box;font-size:16px}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:12px;font-size:16px;background:#fff;color:#111}
-.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}
+.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}.btn.green{background:#00C853;color:#fff}
 .msg{background:#120A2E;padding:12px;border-radius:12px;margin-top:12px;font-size:13px;word-break:break-all}
-.eye{position:absolute;right:14px;top:24px;font-size:20px;cursor:pointer}
-.wrap{position:relative}
+.eye{position:absolute;right:14px;top:24px;font-size:20px;cursor:pointer}.wrap{position:relative}
+.contact{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.avatar{width:40px;height:40px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-weight:900}
 </style></head><body>
 <div class="app">
 <div class="logo">SEB<span>GBX</span> <span style="font-size:14px;color:#aaa">2</span></div>
-<p style="text-align:center;color:#C4B5FD;font-size:13px">Step 1 — Auth Only • Supabase Only • Keys don enter</p>
+<p style="text-align:center;color:#C4B5FD;font-size:13px">Step 2 — Auth + Contacts • Supabase Only</p>
 
 <div class="card" id="authCard">
 <h2 id="title">🔐 Login</h2>
@@ -25,63 +26,79 @@ input{width:100%;padding:14px;border-radius:12px;border:1px solid #444;backgroun
 <div class="wrap"><input id="pass" type="password" placeholder="Password"><span class="eye" onclick="toggleEye()">👁️</span></div>
 <button class="btn pink" onclick="doAuth()">➡️ Login</button>
 <button class="btn grey" onclick="switchMode()">No account? Tap to Sign Up</button>
-<div class="msg" id="msg">Ready. Keys don enter. Put phone + password.</div>
+<div class="msg" id="msg">Ready.</div>
 </div>
 
-<div class="card" id="welcomeCard" style="display:none">
-<h2>✅ Welcome!</h2>
-<p id="welcomeText"></p>
-<p style="font-size:12px;color:#C4B5FD">You don enter. Supabase don save you.</p>
-<button class="btn grey" onclick="logout()">🚪 Logout</button>
+<div id="mainCard" style="display:none">
+<div class="card"><h2>👋 <span id="welcomeName"></span></h2><p id="welcomePhone" style="color:#C4B5FD;font-size:13px"></p><button class="btn grey" onclick="logout()">🚪 Logout</button></div>
+
+<div class="card"><h2>➕ Add Contact</h2>
+<input id="cName" placeholder="Contact Name e.g Mama">
+<input id="cPhone" placeholder="Contact Phone e.g 08012345678" inputmode="numeric">
+<button class="btn green" onclick="addContact()">💾 Save to Supabase</button>
+<div class="msg" id="cMsg">Contacts go save to Supabase contacts table.</div></div>
+
+<div class="card"><h2>🔍 Contacts</h2>
+<input id="search" placeholder="Search name or phone..." oninput="renderContacts()">
+<div id="contactsList"></div></div>
 </div>
 </div>
 <script>
 var isSignUp=false;
-// KEYS DON ENTER - NO NEED PUT AGAIN
 var DEFAULT_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var DEFAULT_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-var MASTER_KEY="sebgbx_v1_eyJ2IjoxLCJpcCI6IjEyOS4yMTMueHh4Lnh4eCIsImtleSI6Im1mNWtqdGZpbTFrdDlzdmdsZWwydm14dTZmZDVqIiwidHlwZSI6ImxpdmUiLCJleHAiOiIyMDI3LTEyLTMxIn0=";
+var me=null; var allContacts=[];
 function getSB(){return {url:DEFAULT_URL,key:DEFAULT_KEY};}
 function toggleEye(){var p=document.getElementById('pass');p.type=p.type==="password"?"text":"password";}
-function switchMode(){
-  isSignUp=!isSignUp;
-  document.getElementById('title').innerText=isSignUp?"📝 Sign Up":"🔐 Login";
-  document.getElementById('name').style.display=isSignUp?"block":"none";
-  document.querySelector('.btn.pink').innerText=isSignUp?"✅ Create Account":"➡️ Login";
-}
+function switchMode(){isSignUp=!isSignUp;document.getElementById('title').innerText=isSignUp?"📝 Sign Up":"🔐 Login";document.getElementById('name').style.display=isSignUp?"block":"none";document.querySelector('.btn.pink').innerText=isSignUp?"✅ Create Account":"➡️ Login";}
 async function doAuth(){
-  var phone=document.getElementById('phone').value.trim();
-  var pass=document.getElementById('pass').value;
-  var name=document.getElementById('name').value.trim();
-  var sb=getSB();
+  var phone=document.getElementById('phone').value.trim();var pass=document.getElementById('pass').value;var name=document.getElementById('name').value.trim();var sb=getSB();
   if(!phone||!pass){document.getElementById('msg').innerText="❌ Put phone + password";return;}
   document.getElementById('msg').innerText="⏳ Connecting to Supabase...";
   try{
     if(isSignUp){
       var r=await fetch(sb.url+"/rest/v1/app_users",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({phone:phone,password:pass,name:name||phone})});
-      var j=await r.json();
-      if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");
-      document.getElementById('msg').innerText="✅ Sign Up success! Saved to Supabase!";
-      localStorage.setItem('f2_user',JSON.stringify({phone:phone,name:name||phone}));
-      showWelcome(name||phone,phone);
+      var j=await r.json(); if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");
+      me={phone:phone,name:name||phone}; localStorage.setItem('f2_user',JSON.stringify(me)); showMain();
     }else{
       var r2=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(phone)+"&password=eq."+encodeURIComponent(pass)+"&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
-      var users=await r2.json();
-      if(!users||users.length===0) throw new Error("Wrong phone or password! Tap Sign Up first.");
-      document.getElementById('msg').innerText="✅ Login success! From Supabase: "+users[0].name;
-      localStorage.setItem('f2_user',JSON.stringify({phone:users[0].phone,name:users[0].name}));
-      showWelcome(users[0].name,users[0].phone);
+      var users=await r2.json(); if(!users||users.length===0) throw new Error("Wrong phone or password! Tap Sign Up first.");
+      me={phone:users[0].phone,name:users[0].name}; localStorage.setItem('f2_user',JSON.stringify(me)); showMain();
     }
-  }catch(e){document.getElementById('msg').innerText="❌ Supabase Error: "+e.message;}
+  }catch(e){document.getElementById('msg').innerText="❌ "+e.message;}
 }
-function showWelcome(name,phone){
+function showMain(){
   document.getElementById('authCard').style.display="none";
-  document.getElementById('welcomeCard').style.display="block";
-  document.getElementById('welcomeText').innerText="Welcome, "+name+" ("+phone+")";
+  document.getElementById('mainCard').style.display="block";
+  document.getElementById('welcomeName').innerText="Welcome, "+me.name;
+  document.getElementById('welcomePhone').innerText=me.phone;
+  loadContacts();
+}
+async function addContact(){
+  var n=document.getElementById('cName').value.trim();var p=document.getElementById('cPhone').value.trim();var sb=getSB();
+  if(!n||!p){document.getElementById('cMsg').innerText="❌ Put name + phone";return;}
+  document.getElementById('cMsg').innerText="⏳ Saving...";
+  try{
+    var r=await fetch(sb.url+"/rest/v1/contacts",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({owner_phone:me.phone,name:n,phone:p})});
+    var j=await r.json(); if(!r.ok) throw new Error(j.message||"Table contacts never create? Run SQL for Step 2");
+    document.getElementById('cMsg').innerText="✅ Saved to Supabase: "+n;
+    document.getElementById('cName').value="";document.getElementById('cPhone').value=""; loadContacts();
+  }catch(e){document.getElementById('cMsg').innerText="❌ "+e.message;}
+}
+async function loadContacts(){
+  var sb=getSB();
+  try{
+    var r=await fetch(sb.url+"/rest/v1/contacts?owner_phone=eq."+encodeURIComponent(me.phone)+"&order=created_at.desc&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
+    allContacts=await r.json(); renderContacts();
+  }catch(e){document.getElementById('contactsList').innerHTML="❌ "+e.message;}
+}
+function renderContacts(){
+  var q=document.getElementById('search').value.toLowerCase();
+  var list=allContacts.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));
+  if(list.length===0){document.getElementById('contactsList').innerHTML="<p style='color:#aaa;font-size:13px'>No contacts yet. Add one above.</p>";return;}
+  document.getElementById('contactsList').innerHTML=list.map(c=>"<div class='contact'><div style='display:flex;gap:10px;align-items:center'><div class='avatar'>"+(c.name||"?").charAt(0).toUpperCase()+"</div><div><b>"+c.name+"</b><br><span style='color:#C4B5FD;font-size:12px'>"+c.phone+"</span></div></div><span>📞</span></div>").join("");
 }
 function logout(){localStorage.removeItem('f2_user');location.reload();}
-window.onload=function(){
-  var user=localStorage.getItem('f2_user'); if(user){var j=JSON.parse(user); showWelcome(j.name,j.phone);}
-};
+window.onload=function(){var u=localStorage.getItem('f2_user');if(u){me=JSON.parse(u);showMain();}};
 </script>
 </body></html>
