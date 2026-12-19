@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX - Step 1</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#1A0B2E;color:#fff;font-family:Arial}
+.app{max-width:420px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:24px;font-weight:900}.logo span{color:#FF2D95}
+.ham{width:44px;height:44px;border-radius:50%;background:#221243;border:1px solid #fff;color:#fff;font-size:20px;cursor:pointer}
+.card{background:linear-gradient(135deg,#FF2D95,#A855F7);border-radius:20px;padding:18px;margin-top:16px}
+.card h2{font-size:24px}.card p{font-size:13px;margin-top:4px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:12px;background:#fff;color:#111}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#1E1245;display:grid;grid-template-columns:repeat(2,1fr);padding:10px 0 18px;z-index:999}
+.nav button{background:none;border:none;color:#aaa;cursor:pointer}.nav button.active{color:#fff;font-weight:900}
+.drawer{position:fixed;top:0;right:-100%;width:88%;max-width:340px;height:100%;background:#1E1245;z-index:1000;padding:18px;transition:.3s}
+.drawer.open{right:0}
+.keybox{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;word-break:break-all;font-size:13px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">SEB<span>GBX</span></div><button class="ham" onclick="openDrawer()">☰</button></div>
+<div id="tab-home"><div class="card"><h2>🗄️ Online</h2><p>📍 Lagos • NG-01 • Secured</p><button class="btn" onclick="alert('✅ Connected!')">CONNECT VPN</button></div></div>
+<div id="tab-profile" class="hidden"><div class="card"><h2>👤 Profile</h2><p>24KARATICE • Premium</p></div></div>
+</div>
+<div class="nav"><button class="active" onclick="switchTab('home',this)">🏠 Home</button><button onclick="switchTab('profile',this)">👤 Profile</button></div>
+<div class="drawer" id="drawer">
+<h3>🍔 Menu</h3>
+<p style="font-size:12px;color:#aaa;margin-top:6px">Test + Live Keys</p>
+<div class="keybox" id="testKey">No test key yet</div><button class="btn" onclick="genKey('test')">Generate Test Key</button>
+<div class="keybox" id="liveKey">No live key yet</div><button class="btn" onclick="genKey('live')">Generate Live Key</button>
+<button class="btn" style="background:#FF2D95;color:#fff" onclick="closeDrawer()">Close ✕</button>
+</div>
+<script>
+function openDrawer(){document.getElementById('drawer').classList.add('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+function switchTab(tab,btn){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('tab-home').classList.add('hidden');
+  document.getElementById('tab-profile').classList.add('hidden');
+  document.getElementById('tab-'+tab).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+}
+function genKey(type){
+  var k='SEBGBX-'+type.toUpperCase()+'-'+Math.random().toString(36).substring(2,10).toUpperCase();
+  document.getElementById(type==='test'?'testKey':'liveKey').innerText=k;
+  alert('✅ '+type+' key generated!');
+}
+</script>
+</body></html>
