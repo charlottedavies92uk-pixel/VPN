@@ -5,99 +5,113 @@
 <style>
 body{background:#0D0620;color:#fff;font-family:Arial;margin:0}
 .app{max-width:420px;margin:0 auto;padding:20px}
-.logo{font-size:28px;font-weight:900;text-align:center}.logo span{color:#FF2D95}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:28px;font-weight:900}.logo span{color:#FF2D95}
+.ham{font-size:24px;cursor:pointer;background:#221243;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center}
 .card{background:#221243;border-radius:20px;padding:18px;margin-top:16px}
-input{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px;box-sizing:border-box;font-size:16px}
+input,select{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px;box-sizing:border-box;font-size:16px}
 .btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:12px;font-size:16px;background:#fff;color:#111}
-.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}.btn.green{background:#00C853;color:#fff}
+.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}.btn.green{background:#00C853;color:#fff}.btn.red{background:#FF1744;color:#fff}.btn.gold{background:#FFC107;color:#111}
 .msg{background:#120A2E;padding:12px;border-radius:12px;margin-top:12px;font-size:13px;word-break:break-all}
 .eye{position:absolute;right:14px;top:24px;font-size:20px;cursor:pointer}.wrap{position:relative}
-.contact{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center}
+.contact{background:#120A2E;padding:12px;border-radius:12px;margin-top:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
 .avatar{width:40px;height:40px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-weight:900}
+.menu{position:fixed;top:0;right:0;bottom:0;width:290px;background:#1A0B3D;padding:18px;z-index:99;display:none;overflow-y:auto;box-shadow:-5px 0 20px rgba(0,0,0,.5)}
+.callScreen{position:fixed;inset:0;background:#0D0620;z-index:100;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.callAvatar{width:100px;height:100px;border-radius:50%;background:#FF2D95;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:900}
+.callBtns{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.callBtns button{padding:14px 18px;border:none;border-radius:50px;font-weight:900;cursor:pointer;font-size:14px}
 </style></head><body>
 <div class="app">
-<div class="logo">SEB<span>GBX</span> <span style="font-size:14px;color:#aaa">2</span></div>
-<p style="text-align:center;color:#C4B5FD;font-size:13px">Step 2 — Auth + Contacts • Supabase Only</p>
-
+<div class="top"><div class="logo">SEB<span>GBX</span> <span style="font-size:14px;color:#aaa">2</span></div><div style="display:flex;gap:10px"><div class="ham" onclick="openSettings()">⚙️</div><div class="ham" onclick="openMenu()">☰</div></div></div>
+<p style="text-align:center;color:#C4B5FD;font-size:13px">Updated Everything • Auth + Contacts + Call + Gear + Tone + Vibrate • Supabase Only</p>
 <div class="card" id="authCard">
 <h2 id="title">🔐 Login</h2>
 <input id="name" placeholder="Your Name (Sign Up only)" style="display:none">
 <input id="phone" placeholder="Phone e.g 08084777885" inputmode="numeric">
-<div class="wrap"><input id="pass" type="password" placeholder="Password"><span class="eye" onclick="toggleEye()">👁️</span></div>
+<div class="wrap"><input id="pass" type="password" placeholder="Password"><span class="eye" onclick="toggleEye('pass')">👁️</span></div>
 <button class="btn pink" onclick="doAuth()">➡️ Login</button>
 <button class="btn grey" onclick="switchMode()">No account? Tap to Sign Up</button>
-<div class="msg" id="msg">Ready.</div>
+<div class="msg" id="msg">Ready. Keys don enter.</div>
 </div>
-
 <div id="mainCard" style="display:none">
-<div class="card"><h2>👋 <span id="welcomeName"></span></h2><p id="welcomePhone" style="color:#C4B5FD;font-size:13px"></p><button class="btn grey" onclick="logout()">🚪 Logout</button></div>
-
+<div class="card"><h2>👋 <span id="welcomeName"></span></h2><p id="welcomePhone" style="color:#C4B5FD;font-size:13px"></p></div>
 <div class="card"><h2>➕ Add Contact</h2>
-<input id="cName" placeholder="Contact Name e.g Mama">
-<input id="cPhone" placeholder="Contact Phone e.g 08012345678" inputmode="numeric">
-<button class="btn green" onclick="addContact()">💾 Save to Supabase</button>
-<div class="msg" id="cMsg">Contacts go save to Supabase contacts table.</div></div>
-
-<div class="card"><h2>🔍 Contacts</h2>
-<input id="search" placeholder="Search name or phone..." oninput="renderContacts()">
-<div id="contactsList"></div></div>
+<input id="cName" placeholder="Contact Name e.g Mama"><input id="cPhone" placeholder="Contact Phone e.g 08012345678" inputmode="numeric">
+<button class="btn green" onclick="addContact()">💾 Save to Supabase</button><div class="msg" id="cMsg">Tap contact to CALL.</div></div>
+<div class="card"><h2>🔍 Contacts</h2><input id="search" placeholder="Search name or phone..." oninput="renderContacts()"><div id="contactsList"></div></div>
+<div class="card"><h2>📞 Recent Calls</h2><div id="callsList"></div></div>
 </div>
+</div>
+<div class="menu" id="menu">
+<h3>☰ Menu</h3><button class="btn grey" onclick="closeMenu()">✖ Close</button>
+<div class="card"><h3>🔐 Hamburger Password</h3>
+<div class="wrap"><input id="adminPass" type="password" placeholder="Enter Hamburger Password"><span class="eye" onclick="toggleEye('adminPass')">👁️</span></div>
+<button class="btn gold" onclick="unlockAdmin()">🔓 Unlock Admin</button><div class="msg" id="adminMsg">Locked.</div>
+<div id="adminArea" style="display:none"><p style="font-size:12px;word-break:break-all"><b>SB_URL:</b><br><span id="showUrl"></span><br><br><b>SB_KEY:</b><br><span id="showKey"></span></p>
+<button class="btn red" onclick="logout()">🚪 Logout</button><button class="btn grey" onclick="clearAll()">🗑️ Clear Phone Data</button></div></div>
+<div class="card"><p style="font-size:12px;color:#C4B5FD">SEBGBX 2 • All saved to Supabase<br>Contacts + Calls + Users</p></div>
+</div>
+<div class="menu" id="settingsMenu">
+<h3>⚙️ Settings</h3><button class="btn grey" onclick="document.getElementById('settingsMenu').style.display='none'">✖ Close</button>
+<div class="card"><h3>🔔 Ringing Tone</h3>
+<select id="toneSelect"><option value="classic">📞 Classic Ring</option><option value="melody">🎵 Melody Ring</option><option value="vibrate">📳 Vibrate Only</option></select>
+<button class="btn pink" onclick="testTone()">▶️ Test Tone + Vibrate</button><div class="msg" id="toneMsg">Pick tone, tap Test.</div></div>
+<div class="card"><h3>📳 Vibration & Sound</h3><label><input type="checkbox" id="vibOn" checked style="width:auto"> Vibration ON</label><br><label><input type="checkbox" id="soundOn" checked style="width:auto"> Sound ON</label>
+<p style="font-size:12px;color:#C4B5FD">Vibration works for Android. iPhone browser no allow vibrate.</p></div>
+<div class="card"><h3>🔐 Change Password</h3><input id="newPass" type="password" placeholder="New Password"><button class="btn gold" onclick="changePass()">💾 Change My Password</button><div class="msg" id="passMsg"></div></div>
+</div>
+<div class="callScreen" id="callScreen">
+<div class="callAvatar" id="callAvatar">?</div><h2 id="callName">Calling...</h2><p id="callPhone" style="color:#C4B5FD"></p>
+<h1 id="callTimer">00:00</h1><p id="callStatus" style="color:#FFC107">📞 Calling...</p>
+<div class="callBtns"><button style="background:#00C853;color:#fff" id="pickBtn" onclick="pickCall()">✅ PICK</button><button style="background:#FF1744;color:#fff" onclick="snubCall()">❌ SNUB</button><button style="background:#FFC107;color:#111" id="pauseBtn" onclick="pauseCall()">⏸️ PAUSE</button><button style="background:#333;color:#fff" onclick="endCall()">📴 END</button></div>
+<p style="font-size:12px;color:#aaa;margin-top:14px">🔔 Ringing + 📳 Vibrating...</p>
 </div>
 <script>
 var isSignUp=false;
 var DEFAULT_URL="https://wrppacsxotxnskfubfbm.supabase.co";
 var DEFAULT_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
-var me=null; var allContacts=[];
+var MASTER_KEY="sebgbx_v1_eyJ2IjoxLCJpcCI6IjEyOS4yMTMueHh4Lnh4eCIsImtleSI6Im1mNWtqdGZpbTFrdDlzdmdsZWwydm14dTZmZDVqIiwidHlwZSI6ImxpdmUiLCJleHAiOiIyMDI3LTEyLTMxIn0=";
+var HAMBURGER_PASS="SeB#Gbx$77!89@X9-2026";
+var me=null; var allContacts=[]; var currentCall=null; var callSec=0; var callTimerInt=null; var callPaused=false;
 function getSB(){return {url:DEFAULT_URL,key:DEFAULT_KEY};}
-function toggleEye(){var p=document.getElementById('pass');p.type=p.type==="password"?"text":"password";}
+function toggleEye(id){var p=document.getElementById(id);p.type=p.type==="password"?"text":"password";}
+function openMenu(){document.getElementById('menu').style.display="block";}
+function closeMenu(){document.getElementById('menu').style.display="none";}
+function openSettings(){document.getElementById('settingsMenu').style.display="block";}
+function unlockAdmin(){if(document.getElementById('adminPass').value===HAMBURGER_PASS){document.getElementById('adminArea').style.display="block";document.getElementById('showUrl').innerText=DEFAULT_URL;document.getElementById('showKey').innerText=DEFAULT_KEY;document.getElementById('adminMsg').innerText="✅ Admin Unlocked!";}else{document.getElementById('adminMsg').innerText="❌ Wrong Hamburger Password!";}}
+function clearAll(){if(confirm("Clear phone data?")){localStorage.removeItem('f2_user');location.reload();}}
 function switchMode(){isSignUp=!isSignUp;document.getElementById('title').innerText=isSignUp?"📝 Sign Up":"🔐 Login";document.getElementById('name').style.display=isSignUp?"block":"none";document.querySelector('.btn.pink').innerText=isSignUp?"✅ Create Account":"➡️ Login";}
 async function doAuth(){
   var phone=document.getElementById('phone').value.trim();var pass=document.getElementById('pass').value;var name=document.getElementById('name').value.trim();var sb=getSB();
   if(!phone||!pass){document.getElementById('msg').innerText="❌ Put phone + password";return;}
   document.getElementById('msg').innerText="⏳ Connecting to Supabase...";
   try{
-    if(isSignUp){
-      var r=await fetch(sb.url+"/rest/v1/app_users",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({phone:phone,password:pass,name:name||phone})});
-      var j=await r.json(); if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");
-      me={phone:phone,name:name||phone}; localStorage.setItem('f2_user',JSON.stringify(me)); showMain();
-    }else{
-      var r2=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(phone)+"&password=eq."+encodeURIComponent(pass)+"&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
-      var users=await r2.json(); if(!users||users.length===0) throw new Error("Wrong phone or password! Tap Sign Up first.");
-      me={phone:users[0].phone,name:users[0].name}; localStorage.setItem('f2_user',JSON.stringify(me)); showMain();
-    }
+    if(isSignUp){var r=await fetch(sb.url+"/rest/v1/app_users",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({phone:phone,password:pass,name:name||phone})});var j=await r.json();if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");me={phone:phone,name:name||phone};localStorage.setItem('f2_user',JSON.stringify(me));showMain();}
+    else{var r2=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(phone)+"&password=eq."+encodeURIComponent(pass)+"&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});var users=await r2.json();if(!users||users.length===0) throw new Error("Wrong phone or password! Tap Sign Up first.");me={phone:users[0].phone,name:users[0].name};localStorage.setItem('f2_user',JSON.stringify(me));showMain();}
   }catch(e){document.getElementById('msg').innerText="❌ "+e.message;}
 }
-function showMain(){
-  document.getElementById('authCard').style.display="none";
-  document.getElementById('mainCard').style.display="block";
-  document.getElementById('welcomeName').innerText="Welcome, "+me.name;
-  document.getElementById('welcomePhone').innerText=me.phone;
-  loadContacts();
+function showMain(){document.getElementById('authCard').style.display="none";document.getElementById('mainCard').style.display="block";document.getElementById('welcomeName').innerText="Welcome, "+me.name;document.getElementById('welcomePhone').innerText=me.phone;loadContacts();loadCalls();}
+async function addContact(){var n=document.getElementById('cName').value.trim();var p=document.getElementById('cPhone').value.trim();var sb=getSB();if(!n||!p){document.getElementById('cMsg').innerText="❌ Put name + phone";return;}document.getElementById('cMsg').innerText="⏳ Saving...";try{var r=await fetch(sb.url+"/rest/v1/contacts",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({owner_phone:me.phone,name:n,phone:p})});var j=await r.json();if(!r.ok) throw new Error(j.message||"Run SQL for contacts");document.getElementById('cMsg').innerText="✅ Saved to Supabase: "+n;document.getElementById('cName').value="";document.getElementById('cPhone').value="";loadContacts();}catch(e){document.getElementById('cMsg').innerText="❌ "+e.message;}}
+async function loadContacts(){var sb=getSB();try{var r=await fetch(sb.url+"/rest/v1/contacts?owner_phone=eq."+encodeURIComponent(me.phone)+"&order=created_at.desc&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});var data=await r.json();if(!Array.isArray(data)){document.getElementById('contactsList').innerHTML="<p style='color:#ff8a9a;font-size:13px'>❌ "+(data.message||JSON.stringify(data))+"</p>";allContacts=[];return;}allContacts=data;renderContacts();}catch(e){document.getElementById('contactsList').innerHTML="❌ "+e.message;allContacts=[];}}
+function renderContacts(){var q=document.getElementById('search').value.toLowerCase();var list=allContacts.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));if(list.length===0){document.getElementById('contactsList').innerHTML="<p style='color:#aaa;font-size:13px'>No contacts yet. Add one above.</p>";return;}document.getElementById('contactsList').innerHTML=list.map((c,i)=>"<div class='contact' onclick='startCall("+i+")'><div style='display:flex;gap:10px;align-items:center'><div class='avatar'>"+(c.name||"?").charAt(0).toUpperCase()+"</div><div><b>"+c.name+"</b><br><span style='color:#C4B5FD;font-size:12px'>"+c.phone+"</span></div></div><span>📞 Tap to Call</span></div>").join("");}
+function doVibrate(){if(document.getElementById('vibOn') && !document.getElementById('vibOn').checked) return;try{if(navigator.vibrate) navigator.vibrate([300,200,300,200,300]);}catch(e){}}
+function playTone(){
+  if(document.getElementById('soundOn') && !document.getElementById('soundOn').checked){doVibrate();return;}
+  var tone=document.getElementById('toneSelect')?document.getElementById('toneSelect').value:"classic"; doVibrate();
+  try{if(tone==="vibrate"){return;} var ctx=new (window.AudioContext||window.webkitAudioContext)(); var t=ctx.currentTime; for(var i=0;i<3;i++){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=tone==="melody"?880:440;g.gain.setValueAtTime(0.0001,t+i*1.0);g.gain.exponentialRampToValueAtTime(0.3,t+i*1.0+0.05);g.gain.exponentialRampToValueAtTime(0.0001,t+i*1.0+0.8);o.start(t+i*1.0);o.stop(t+i*1.0+0.9);} window._ringCtx=ctx;}catch(e){try{var a=new Audio("https://actions.google.com/sounds/v1/alarms/phone_call.ogg");a.play();window._ring=a;}catch(e2){}}
 }
-async function addContact(){
-  var n=document.getElementById('cName').value.trim();var p=document.getElementById('cPhone').value.trim();var sb=getSB();
-  if(!n||!p){document.getElementById('cMsg').innerText="❌ Put name + phone";return;}
-  document.getElementById('cMsg').innerText="⏳ Saving...";
-  try{
-    var r=await fetch(sb.url+"/rest/v1/contacts",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({owner_phone:me.phone,name:n,phone:p})});
-    var j=await r.json(); if(!r.ok) throw new Error(j.message||"Table contacts never create? Run SQL for Step 2");
-    document.getElementById('cMsg').innerText="✅ Saved to Supabase: "+n;
-    document.getElementById('cName').value="";document.getElementById('cPhone').value=""; loadContacts();
-  }catch(e){document.getElementById('cMsg').innerText="❌ "+e.message;}
-}
-async function loadContacts(){
-  var sb=getSB();
-  try{
-    var r=await fetch(sb.url+"/rest/v1/contacts?owner_phone=eq."+encodeURIComponent(me.phone)+"&order=created_at.desc&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
-    allContacts=await r.json(); renderContacts();
-  }catch(e){document.getElementById('contactsList').innerHTML="❌ "+e.message;}
-}
-function renderContacts(){
-  var q=document.getElementById('search').value.toLowerCase();
-  var list=allContacts.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));
-  if(list.length===0){document.getElementById('contactsList').innerHTML="<p style='color:#aaa;font-size:13px'>No contacts yet. Add one above.</p>";return;}
-  document.getElementById('contactsList').innerHTML=list.map(c=>"<div class='contact'><div style='display:flex;gap:10px;align-items:center'><div class='avatar'>"+(c.name||"?").charAt(0).toUpperCase()+"</div><div><b>"+c.name+"</b><br><span style='color:#C4B5FD;font-size:12px'>"+c.phone+"</span></div></div><span>📞</span></div>").join("");
-}
+function testTone(){playTone();document.getElementById('toneMsg').innerText="🔔 Playing tone + vibrating... Check volume.";}
+async function changePass(){var np=document.getElementById('newPass').value;if(!np){document.getElementById('passMsg').innerText="❌ Put new password";return;}var sb=getSB();try{var r=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(me.phone),{method:"PATCH",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({password:np})});if(!r.ok) throw new Error("Failed");document.getElementById('passMsg').innerText="✅ Password changed for Supabase!";}catch(e){document.getElementById('passMsg').innerText="❌ "+e.message;}}
+function startCall(idx){var q=document.getElementById('search').value.toLowerCase();var list=allContacts.filter(c=>(c.name||"").toLowerCase().includes(q)||(c.phone||"").includes(q));var c=list[idx];if(!c) return;currentCall=c;callSec=0;callPaused=false;document.getElementById('callScreen').style.display="flex";document.getElementById('callAvatar').innerText=(c.name||"?").charAt(0).toUpperCase();document.getElementById('callName').innerText=c.name;document.getElementById('callPhone').innerText=c.phone;document.getElementById('callStatus').innerText="📞 Calling...";document.getElementById('callTimer').innerText="00:00";document.getElementById('pickBtn').style.display="inline-block";clearInterval(callTimerInt);callTimerInt=setInterval(function(){if(!callPaused){callSec++;var m=String(Math.floor(callSec/60)).padStart(2,'0');var s=String(callSec%60).padStart(2,'0');document.getElementById('callTimer').innerText=m+":"+s;}},1000);playTone();window._vibInt=setInterval(doVibrate,1500);}
+function stopRing(){try{if(window._ring){window._ring.pause();window._ring=null;}}catch(e){}try{if(window._ringCtx){window._ringCtx.close();}}catch(e){}try{if(window._vibInt){clearInterval(window._vibInt);if(navigator.vibrate) navigator.vibrate(0);}}catch(e){}}
+function pickCall(){stopRing();document.getElementById('callStatus').innerText="✅ Connected — Talking...";document.getElementById('pickBtn').style.display="none";}
+function pauseCall(){callPaused=!callPaused;document.getElementById('callStatus').innerText=callPaused?"⏸️ Paused":"✅ Connected — Talking...";document.getElementById('pauseBtn').innerText=callPaused?"▶️ RESUME":"⏸️ PAUSE";}
+async function snubCall(){stopRing();await saveCall("snubbed");closeCall();alert("❌ Call Snubbed — saved to Supabase");}
+async function endCall(){stopRing();await saveCall("ended");closeCall();}
+function closeCall(){clearInterval(callTimerInt);document.getElementById('callScreen').style.display="none";loadCalls();}
+async function saveCall(status){if(!currentCall) return;var sb=getSB();try{await fetch(sb.url+"/rest/v1/calls",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json"},body:JSON.stringify({from_phone:me.phone,to_phone:currentCall.phone,to_name:currentCall.name,status:status,duration:callSec})});}catch(e){}}
+async function loadCalls(){var sb=getSB();try{var r=await fetch(sb.url+"/rest/v1/calls?from_phone=eq."+encodeURIComponent(me.phone)+"&order=created_at.desc&limit=5&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});var data=await r.json();if(!Array.isArray(data)||data.length===0){document.getElementById('callsList').innerHTML="<p style='color:#aaa;font-size:12px'>No calls yet</p>";return;}document.getElementById('callsList').innerHTML=data.map(c=>"<p style='font-size:13px'>📞 "+(c.to_name||c.to_phone)+" • "+c.status+" • "+c.duration+"s</p>").join("");}catch(e){}}
 function logout(){localStorage.removeItem('f2_user');location.reload();}
 window.onload=function(){var u=localStorage.getItem('f2_user');if(u){me=JSON.parse(u);showMain();}};
 </script>
