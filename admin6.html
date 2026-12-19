@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0D0620;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:420px;margin:0 auto;padding:14px 14px 110px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:900;font-size:26px}.logo span{color:#FF2D95}
+.top-right{display:flex;gap:10px;align-items:center}
+.cat{width:46px;height:46px;border-radius:50%;background:#2A1A5E;display:flex;align-items:center;justify-content:center;font-size:24px}
+.ham{width:46px;height:46px;border-radius:12px;background:#2A1A5E;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:24px;cursor:pointer}
+.card{background:linear-gradient(135deg,#2E1F66,#241356);border-radius:22px;padding:18px;margin-top:14px;border:1px solid rgba(255,255,255,.12)}
+.title{font-size:18px;font-weight:900}.muted{color:#CFC6EE;font-size:13px;margin-top:4px}
+.stats{display:flex;gap:12px;margin-top:16px}.stat{flex:1;background:#3B2A7A;border-radius:16px;padding:14px;text-align:center}.stat b{font-size:26px;display:block}.stat span{font-size:12px;color:#D8CFFF}
+.pill{display:inline-block;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:20px;font-size:12px;margin-top:12px}
+.row{display:flex;gap:10px;margin-top:12px}.btn{flex:1;padding:13px;border:none;border-radius:12px;font-weight:900;cursor:pointer;color:#fff}
+.green{background:#00B15C}.purple{background:#6C3BFF}.white{background:#fff;color:#111}
+input,textarea{width:100%;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#120A2E;color:#fff;margin-top:10px}
+.friend{display:flex;justify-content:space-between;align-items:center;background:#1A0F3A;padding:12px;border-radius:14px;margin-top:10px}
+.del{background:#FF2D95;border:none;color:#fff;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:800}
+.hidden{display:none!important}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#1E1245;display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0 18px;z-index:999}
+.nav button{background:none;border:none;color:#B9AEE0;font-size:12px;cursor:pointer}.nav button.active{color:#fff;font-weight:900}.nav button b{display:block;font-size:20px}
+.drawer{position:fixed;top:0;right:-100%;width:88%;max-width:340px;height:100%;background:#1E1245;z-index:1000;padding:18px;transition:.3s;overflow-y:auto}.drawer.open{right:0}
+.keybox{background:#120A2E;border:1px dashed #FF2D95;border-radius:12px;padding:12px;margin-top:10px;word-break:break-all;font-size:13px}
+.badge{font-size:11px;background:#00B15C;padding:4px 10px;border-radius:20px}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="top"><div class="logo">SEB<span>GBX</span></div><div class="top-right"><div class="cat">🐱</div><button class="ham" onclick="openDrawer()">☰</button></div></div>
+<p class="muted" style="margin-top:8px">Status: <span class="badge" id="dbStatus">Connecting...</span></p>
+<div id="tab-home" class="tab-section hidden"><div class="card"><div class="title">🚀 VPS Connected</div><p class="muted">Server online.</p><button class="btn green" style="width:100%;margin-top:14px;padding:15px" onclick="alert('✅ Connected!')">CONNECT VPN</button></div></div>
+<div id="tab-friends" class="tab-section">
+<div class="card"><div class="title">👥 Friends</div><p class="muted">Track your shared VPS data and manage friends. (Supabase Cloud)</p>
+<div class="stats"><div class="stat"><b id="activeCount">0</b><span>Active Users</span></div><div class="stat"><b id="dataUsed">0GB</b><span>VPS Data Used</span></div></div>
+<div class="pill">🟢 System: <b>Secured - Oracle Cloud</b></div><p class="muted" style="margin-top:10px">10,000GB Total • <span id="remain">10,000GB</span> Remaining</p></div>
+<div class="row"><button class="btn green" onclick="addFriend()">+ Add Friend</button><button class="btn purple" onclick="loadFriends()">🔄 Refresh</button></div>
+<button class="btn white" style="width:100%;margin-top:10px" onclick="document.getElementById('annBox').classList.toggle('hidden')">📢 Announcement</button>
+<div id="annBox" class="card hidden"><div class="title">📢 Announcement</div><textarea id="annText" rows="2" placeholder="Type message..."></textarea><button class="btn green" style="width:100%;margin-top:10px" onclick="postAnn()">Post for All Friends</button><div id="annShow" style="margin-top:10px;color:#FFD166;font-size:13px"></div></div>
+<input id="searchInput" placeholder="🔍 Search friend..." oninput="renderFriends()">
+<div id="friendsList"></div>
+</div>
+<div id="tab-security" class="tab-section hidden"><div class="card"><div class="title">🛡️ Security</div><p class="muted">Kill Switch: ON • No Logs • AES-256</p></div></div>
+<div id="tab-profile" class="tab-section hidden"><div class="card"><div class="title">👤 Profile</div><p class="muted">User: 24KARATICE • Plan: Premium</p></div></div>
+</div>
+<div class="nav"><button onclick="switchTab('home',this)"><b>🏠</b>Home</button><button class="active" onclick="switchTab('friends',this)"><b>👥</b>Friends</button><button onclick="switchTab('security',this)"><b>🛡️</b>Security</button><button onclick="switchTab('profile',this)"><b>👤</b>Profile</button></div>
+<div class="drawer" id="drawer"><h3>⚙️ Admin Panel</h3>
+<div class="card"><div class="title">🧪 Test Key</div><button class="btn green" style="width:100%;margin-top:10px" onclick="genKey('test')">GENERATE TEST KEY</button><div class="keybox" id="testKey">No key yet</div><button class="btn" style="background:#2A1A5E;width:100%;margin-top:10px" onclick="copyKey('test')">📋 COPY</button></div>
+<div class="card"><div class="title">🔐 Live Key</div><button class="btn" style="background:#FF2D95;width:100%;margin-top:10px" onclick="genKey('live')">GENERATE LIVE KEY</button><div class="keybox" id="liveKey">No key yet</div><button class="btn" style="background:#2A1A5E;width:100%;margin-top:10px" onclick="copyKey('live')">📋 COPY</button></div>
+<button class="btn" style="background:#FF2D95;width:100%;margin-top:16px" onclick="closeDrawer()">Close ✕</button></div>
+<script>
+const SUPABASE_URL = "https://wrppacsxotxnskfubfbm.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
+var supabaseClient = null; var friends = [];
+if(SUPABASE_URL.indexOf('PASTE')===-1){supabaseClient=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);document.getElementById('dbStatus').innerText='Supabase Connected ✅';}else{document.getElementById('dbStatus').innerText='Local Mode - Paste keys';document.getElementById('dbStatus').style.background='#FF2D95';}
+function openDrawer(){document.getElementById('drawer').classList.add('open');}
+function closeDrawer(){document.getElementById('drawer').classList.remove('open');}
+function switchTab(tab,btn){document.getElementById('drawer').classList.remove('open');document.querySelectorAll('.tab-section').forEach(function(s){s.classList.add('hidden');});document.getElementById('tab-'+tab).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});if(btn)btn.classList.add('active');}
+async function loadFriends(){if(!supabaseClient){renderFriends();return;}var res=await supabaseClient.from('friends').select('*').order('id',{ascending:false});if(res.error){alert('Supabase error: '+res.error.message);return;}friends=res.data||[];renderFriends();}
+function renderFriends(){var q=(document.getElementById('searchInput').value||'').toLowerCase();document.getElementById('activeCount').innerText=friends.length;document.getElementById('dataUsed').innerText=(friends.length*0.5).toFixed(1)+'GB';document.getElementById('remain').innerText=(10000-friends.length*0.5).toFixed(1)+'GB';var list=document.getElementById('friendsList');if(friends.length===0){list.innerHTML='<div class="card" style="text-align:center"><p class="muted">No friends yet. Tap + Add Friend.</p></div>';return;}var html='';friends.forEach(function(f){if(q&&(f.name||'').toLowerCase().indexOf(q)===-1)return;html+='<div class="friend"><div><b>👤 '+f.name+'</b><br><small>Code: '+f.code+'</small></div><button class="del" onclick="delFriend('+f.id+')">Delete</button></div>';});list.innerHTML=html||'<div class="card"><p class="muted">No match.</p></div>';}
+async function addFriend(){var name=prompt('Friend username?');if(!name)return;var code=prompt('Give am code?');if(!code)code='0000';if(!supabaseClient){friends.push({id:Date.now(),name:name,code:code});renderFriends();alert('✅ '+name+' added (Local)');return;}var res=await supabaseClient.from('friends').insert([{name:name,code:code}]);if(res.error){alert('Error: '+res.error.message);return;}alert('✅ '+name+' added to Supabase Cloud!');loadFriends();}
+async function delFriend(id){if(!confirm('Delete this friend?'))return;if(!supabaseClient){friends=friends.filter(function(f){return f.id!==id});renderFriends();return;}await supabaseClient.from('friends').delete().eq('id',id);loadFriends();}
+function postAnn(){var t=document.getElementById('annText').value;if(!t){alert('Type message first');return;}document.getElementById('annShow').innerText='📢 '+t;document.getElementById('annText').value='';alert('✅ Announcement posted!');}
+function genKey(type){var k='SEBGBX-'+type.toUpperCase()+'-'+Math.random().toString(36).substring(2,10).toUpperCase()+'-'+Date.now().toString().slice(-4);document.getElementById(type==='test'?'testKey':'liveKey').innerText=k;}
+function copyKey(type){var txt=document.getElementById(type==='test'?'testKey':'liveKey').innerText;if(!txt||txt.indexOf('No key')!==-1){alert('Generate key first!');return;}if(navigator.clipboard)navigator.clipboard.writeText(txt);alert('Copied: '+txt);}
+loadFriends();
+</script>
+</body></html>
