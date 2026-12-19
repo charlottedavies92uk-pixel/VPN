@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX 2</title>
+<style>
+body{background:#0D0620;color:#fff;font-family:Arial;margin:0}
+.app{max-width:420px;margin:0 auto;padding:20px}
+.logo{font-size:28px;font-weight:900;text-align:center}.logo span{color:#FF2D95}
+.card{background:#221243;border-radius:20px;padding:18px;margin-top:16px}
+input{width:100%;padding:14px;border-radius:12px;border:1px solid #444;background:#120A2E;color:#fff;margin-top:10px;box-sizing:border-box;font-size:16px}
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-weight:900;cursor:pointer;margin-top:12px;font-size:16px;background:#fff;color:#111}
+.btn.pink{background:#FF2D95;color:#fff}.btn.grey{background:#333;color:#fff}
+.msg{background:#120A2E;padding:12px;border-radius:12px;margin-top:12px;font-size:13px;word-break:break-all}
+.eye{position:absolute;right:14px;top:24px;font-size:20px;cursor:pointer}
+.wrap{position:relative}
+</style></head><body>
+<div class="app">
+<div class="logo">SEB<span>GBX</span> <span style="font-size:14px;color:#aaa">2</span></div>
+<p style="text-align:center;color:#C4B5FD;font-size:13px">Step 1 — Auth Only • Supabase Only • Keys don enter</p>
+
+<div class="card" id="authCard">
+<h2 id="title">🔐 Login</h2>
+<input id="name" placeholder="Your Name (Sign Up only)" style="display:none">
+<input id="phone" placeholder="Phone e.g 08084777885" inputmode="numeric">
+<div class="wrap"><input id="pass" type="password" placeholder="Password"><span class="eye" onclick="toggleEye()">👁️</span></div>
+<button class="btn pink" onclick="doAuth()">➡️ Login</button>
+<button class="btn grey" onclick="switchMode()">No account? Tap to Sign Up</button>
+<div class="msg" id="msg">Ready. Keys don enter. Put phone + password.</div>
+</div>
+
+<div class="card" id="welcomeCard" style="display:none">
+<h2>✅ Welcome!</h2>
+<p id="welcomeText"></p>
+<p style="font-size:12px;color:#C4B5FD">You don enter. Supabase don save you.</p>
+<button class="btn grey" onclick="logout()">🚪 Logout</button>
+</div>
+</div>
+<script>
+var isSignUp=false;
+// KEYS DON ENTER - NO NEED PUT AGAIN
+var DEFAULT_URL="https://wrppacsxotxnskfubfbm.supabase.co";
+var DEFAULT_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
+var MASTER_KEY="sebgbx_v1_eyJ2IjoxLCJpcCI6IjEyOS4yMTMueHh4Lnh4eCIsImtleSI6Im1mNWtqdGZpbTFrdDlzdmdsZWwydm14dTZmZDVqIiwidHlwZSI6ImxpdmUiLCJleHAiOiIyMDI3LTEyLTMxIn0=";
+function getSB(){return {url:DEFAULT_URL,key:DEFAULT_KEY};}
+function toggleEye(){var p=document.getElementById('pass');p.type=p.type==="password"?"text":"password";}
+function switchMode(){
+  isSignUp=!isSignUp;
+  document.getElementById('title').innerText=isSignUp?"📝 Sign Up":"🔐 Login";
+  document.getElementById('name').style.display=isSignUp?"block":"none";
+  document.querySelector('.btn.pink').innerText=isSignUp?"✅ Create Account":"➡️ Login";
+}
+async function doAuth(){
+  var phone=document.getElementById('phone').value.trim();
+  var pass=document.getElementById('pass').value;
+  var name=document.getElementById('name').value.trim();
+  var sb=getSB();
+  if(!phone||!pass){document.getElementById('msg').innerText="❌ Put phone + password";return;}
+  document.getElementById('msg').innerText="⏳ Connecting to Supabase...";
+  try{
+    if(isSignUp){
+      var r=await fetch(sb.url+"/rest/v1/app_users",{method:"POST",headers:{apikey:sb.key,Authorization:"Bearer "+sb.key,"Content-Type":"application/json","Prefer":"return=representation"},body:JSON.stringify({phone:phone,password:pass,name:name||phone})});
+      var j=await r.json();
+      if(!r.ok) throw new Error(j.message||"Phone don exist, try Login");
+      document.getElementById('msg').innerText="✅ Sign Up success! Saved to Supabase!";
+      localStorage.setItem('f2_user',JSON.stringify({phone:phone,name:name||phone}));
+      showWelcome(name||phone,phone);
+    }else{
+      var r2=await fetch(sb.url+"/rest/v1/app_users?phone=eq."+encodeURIComponent(phone)+"&password=eq."+encodeURIComponent(pass)+"&select=*",{headers:{apikey:sb.key,Authorization:"Bearer "+sb.key}});
+      var users=await r2.json();
+      if(!users||users.length===0) throw new Error("Wrong phone or password! Tap Sign Up first.");
+      document.getElementById('msg').innerText="✅ Login success! From Supabase: "+users[0].name;
+      localStorage.setItem('f2_user',JSON.stringify({phone:users[0].phone,name:users[0].name}));
+      showWelcome(users[0].name,users[0].phone);
+    }
+  }catch(e){document.getElementById('msg').innerText="❌ Supabase Error: "+e.message;}
+}
+function showWelcome(name,phone){
+  document.getElementById('authCard').style.display="none";
+  document.getElementById('welcomeCard').style.display="block";
+  document.getElementById('welcomeText').innerText="Welcome, "+name+" ("+phone+")";
+}
+function logout(){localStorage.removeItem('f2_user');location.reload();}
+window.onload=function(){
+  var user=localStorage.getItem('f2_user'); if(user){var j=JSON.parse(user); showWelcome(j.name,j.phone);}
+};
+</script>
+</body></html>
