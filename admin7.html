@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEBGBX - Professional VPS (Admin)</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#1A0B2E;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:420px;background:linear-gradient(180deg,#2A0A4A 0%,#1A0B2E 40%,#120826 100%);min-height:100vh;padding:16px 18px 95px;color:white;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#FF2D95,#A855F7,#00E5FF);display:flex;align-items:center;justify-content:center;font-size:24px}
+.logo h1{font-size:24px;font-weight:900;line-height:1}.logo h1 span{color:#C084FC}.logo p{font-size:11px;color:#C4B5FD;margin-top:2px}
+.top-right{display:flex;align-items:center;gap:8px}.bell{font-size:24px}.cat{width:44px;height:44px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;border:2px solid #FF9DE2}.ham{width:44px;height:44px;border-radius:50%;background:#221243;border:1px solid rgba(255,255,255,.2);color:#fff;font-size:20px;cursor:pointer}
+.vps{background:linear-gradient(135deg,#FF2D95 0%,#A855F7 35%,#6366F1 65%,#3B82F6 100%);border-radius:22px;padding:18px;margin-top:18px}
+.vps-head{display:flex;justify-content:space-between;align-items:center}.vps-head small{font-size:11px;font-weight:800;letter-spacing:2px}.vps-on{background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.4);color:white;font-size:11px;font-weight:800;padding:6px 12px;border-radius:20px}
+.vps h2{font-size:32px;margin:12px 0 2px}.vps p{font-size:13px;opacity:.95}
+.vps-stats{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.25)}
+.vps-stat small{font-size:11px;opacity:.85}.vps-stat b{font-size:22px;display:block;margin-top:4px}.vps-stat b span{font-size:12px;opacity:.8}.vps-stat p{font-size:11px;margin-top:4px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:10px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:white;width:0%}
+.actions-card{background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6);border-radius:22px;padding:10px;margin-top:16px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.action{background:white;border-radius:16px;padding:18px 14px;cursor:pointer;border:none;text-align:left;color:#1A0B2E}.action .a-icon{width:48px;height:48px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:14px}.a-pink{background:#FCE7F3}.a-yellow{background:#FEF3C7}.action b{font-size:15px;display:block}.action span{font-size:12px;color:#6B7280;display:block;margin-top:3px}
+.ann{background:#221243;border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:16px;margin-top:16px}.ann b{font-size:14px}.ann p{font-size:12px;color:#C4B5FD;margin-top:6px;line-height:1.5}
+.ann input{width:100%;background:#1A0B2E;border:1px solid rgba(255,255,255,.2);color:#fff;padding:12px;border-radius:12px;margin-top:10px;outline:none;font-size:13px}
+.ann button{width:100%;border:none;padding:12px;border-radius:12px;font-weight:900;cursor:pointer;margin-top:8px;background:linear-gradient(90deg,#FF2D95,#A855F7);color:#fff;font-size:13px}
+.search{width:100%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;padding:12px;border-radius:14px;margin-top:16px;outline:none;font-size:13px}.search::placeholder{color:#A99FD1}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 12px}.list-head h3{font-size:18px;font-weight:800}.list-head a{color:#C084FC;font-size:13px;font-weight:700;text-decoration:none}
+.friends{background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:6px 14px}
+.friend{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.08)}.friend:last-child{border-bottom:none}
+.f-avatar{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:white;flex-shrink:0;position:relative;border:2px solid rgba(255,255,255,.2);background:linear-gradient(135deg,#EC4899,#F472B6)}
+.f-avatar i{position:absolute;bottom:0;right:0;width:12px;height:12px;border-radius:50%;border:2px solid #221243;background:#22C55E}
+.f-info{flex:1;min-width:0}.f-info b{font-size:15px;display:block}.f-info span{font-size:11px;font-weight:800;padding:4px 9px;border-radius:20px;display:inline-block;margin-top:5px;background:#14532D;color:#4ADE80}.f-info p{font-size:12px;color:#A99FD1;margin-top:5px;word-break:break-all}
+.disconnect{border:none;padding:9px 12px;border-radius:20px;font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;background:#FCE7F3;color:#BE185D}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:#1E1245;border-top:1px solid rgba(255,255,255,.08);display:grid;grid-template-columns:repeat(4,1fr);padding:10px 0 18px;z-index:999}.nav button{background:none;border:none;color:#8B7FD1;font-size:11px;font-weight:700;display:flex;flex-direction:column;gap:4px;align-items:center;cursor:pointer}.nav button.active{color:#F472B6}.nav button span{font-size:22px}
+.tab-section.hidden{display:none}
+.vpn-box{background:#221243;border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px;margin-bottom:12px}.vpn-box b{font-size:14px}.vpn-box p{font-size:12px;color:#A99FD1;margin-top:6px}
+.profile-box{background:#221243;border-radius:20px;padding:18px;text-align:center}.profile-box .big-cat{font-size:48px}.profile-box p{font-size:12px;color:#A99FD1;margin-top:4px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9998;display:none;align-items:center;justify-content:center;padding:20px}.modal-bg.show{display:flex}
+.modal{width:100%;max-width:360px;background:white;color:#1A0B2E;border-radius:24px;padding:22px;text-align:center}.modal .check{width:56px;height:56px;background:#DCFCE7;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;margin:0 auto}.modal h3{margin-top:12px;font-size:19px}.modal p{font-size:13px;color:#6B7280;margin-top:4px}
+.code-card{background:linear-gradient(135deg,#FF2D95,#A855F7,#3B82F6);border-radius:16px;padding:16px;margin-top:16px;color:white;text-align:left}.code-card small{font-size:11px;opacity:.9;font-weight:800}.code-card b{font-size:15px;display:block;margin-top:6px;word-break:break-all}.code-card p{color:white;font-size:12px;margin-top:6px}
+.modal-btn{width:100%;border:none;padding:14px;border-radius:14px;font-weight:900;cursor:pointer;margin-top:10px;font-size:14px}.btn-copy{background:#1A0B2E;color:white}.btn-wa{background:#22C55E;color:white}.btn-close{background:#F3F4F6;color:#374151}
+.form-input{width:100%;padding:14px;border-radius:14px;border:1px solid #E5E7EB;font-size:15px;margin-top:10px;text-align:center;outline:none}.form-label{font-size:11px;font-weight:800;color:#6B7280;margin-top:12px;display:block;text-align:left}.error-text{color:#EF4444;font-size:12px;margin-top:8px;min-height:16px}.success-text{color:#16A34A;font-size:12px;margin-top:8px;font-weight:700}
+.drawer{position:fixed;top:0;right:-100%;width:88%;max-width:360px;height:100%;background:#1E1245;z-index:9999;transition:right .3s;padding:18px;overflow-y:auto;border-left:1px solid rgba(255,255,255,.15)}.drawer.open{right:0}.drawer h3{font-size:18px}.drawer p{font-size:12px;color:#A99FD1;margin-top:6px;line-height:1.5}
+.key-box{background:#221243;border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;margin-top:12px}.key-box b{font-size:12px}.key-box .masked{background:#1A0B2E;border:1px solid rgba(255,255,255,.15);color:#fff;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;font-weight:700;word-break:break-all}.key-box small{font-size:11px;color:#A99FD1;display:block;margin-top:6px}.key-box input{width:100%;background:#1A0B2E;border:1px solid rgba(255,255,255,.15);color:#fff;padding:10px;border-radius:10px;margin-top:8px;font-size:12px;outline:none}
+.kbtn{width:100%;border:none;padding:10px;border-radius:10px;font-weight:900;cursor:pointer;margin-top:8px;font-size:12px}.k-copy{background:#FCE7F3;color:#BE185D}.k-regen{background:#FEF3C7;color:#92400E}.k-off{background:#FCA5A5;color:#7F1D1D}.k-on{background:#4ADE80;color:#14532D}.k-gen{background:#1A0B2E;color:#fff;border:1px solid rgba(255,255,255,.3)}
+.drawer-close{width:100%;border:none;padding:12px;border-radius:12px;font-weight:900;cursor:pointer;margin-top:14px;background:#fff;color:#111}
+.api-off-banner{display:none;background:#7F1D1D;color:#fff;text-align:center;padding:10px;border-radius:12px;margin-top:12px;font-size:12px;font-weight:800}
+</style>
+</head>
+<body>
+<div id="addModal" class="modal-bg"><div class="modal">
+<h3>💖 Add Friend (Secured)</h3><p>Username must be unique. If Ada don exist, use ada885.</p>
+<span class="form-label">USERNAME</span><input id="addName" class="form-input" placeholder="e.g ada">
+<span class="form-label">PHONE NUMBER</span><input id="addPhone" class="form-input" placeholder="+2348012345678">
+<span class="form-label">GB</span><input id="addGB" class="form-input" type="number" value="5">
+<div class="error-text" id="addError"></div><div class="success-text" id="addSuccess"></div>
+<button id="createBtn" class="modal-btn btn-copy" onclick="createFriend()">⚡ Create User + Long Code</button>
+<button class="modal-btn btn-close" onclick="closeAdd()">Cancel</button>
+</div></div>
+<div id="codeModal" class="modal-bg" onclick="if(event.target===this) closeCodeModal()"><div class="modal">
+<div class="check">✅</div><h3>Friend Added!</h3><p id="codeModalSub">Share this code</p>
+<div class="code-card"><small id="codeModalName">ADA • 5GB LIMIT</small><b id="codeModalCode">CODE</b><p>🔒 Long code • Only for this username</p></div>
+<button class="modal-btn btn-copy" onclick="copyModalCode()">📋 Copy Code</button>
+<button class="modal-btn btn-wa" onclick="shareWhatsApp()">💬 Send for WhatsApp</button>
+<button class="modal-btn btn-close" onclick="closeCodeModal()">Done</button>
+</div></div>
+<div id="drawer" class="drawer">
+<h3>🍔 Menu • SEBGBX API</h3><p>Our app go generate 2 keys for future app. Both na <b style="color:#fff">READ DATA ONLY</b> — nobody fit delete your data. Test = fake data, Live/Secret = real data.</p>
+<div class="key-box" style="border-color:#4ADE80"><b>🔌 API MASTER SWITCH</b><div class="masked" id="apiStatusText" style="text-align:center">🟢 API: ON</div><button class="kbtn k-off" id="apiToggleBtn" onclick="toggleApi()">🔴 Turn OFF Both API Keys</button><small>OFF = Future app no fit use any data. ON = Both work again. Admin still go work.</small></div>
+<div class="key-box"><b>🧪 TEST API KEY — Fake Data Only</b><div class="masked" id="maskTest">Not generated yet — Tap Generate</div><small id="testMeta">Status: —</small><button class="kbtn k-gen" onclick="generateKey('test')">✨ Generate Test Key</button><button class="kbtn k-copy" onclick="copyKey('test')">📋 Copy Full Test Key</button><button class="kbtn k-regen" onclick="regenKey('test')">♻️ Regenerate — Old Test Go Die</button></div>
+<div class="key-box"><b>🔐 LIVE / SECRET API KEY — Real Data</b><div class="masked" id="maskLive">Not generated yet — Tap Generate</div><small id="liveMeta">Status: —</small><button class="kbtn k-gen" onclick="generateKey('live')">✨ Generate Live / Secret Key</button><button class="kbtn k-copy" onclick="copyKey('live')">📋 Copy Full Live Key</button><button class="kbtn k-regen" onclick="regenKey('live')">♻️ Regenerate — Old Live Go Die</button><small>Keep am secret, no share for public.</small></div>
+<div class="key-box"><b>🗄️ ORACLE VPS IP</b><input id="kVps" placeholder="e.g 129.213.xxx.xxx"><button class="kbtn k-copy" onclick="saveVps()">💾 Save VPS IP</button><button class="kbtn k-copy" onclick="copyInput('kVps')">📋 Copy VPS IP</button></div>
+<button class="drawer-close" onclick="toggleDrawer(false)">Close ✕</button>
+</div>
+<div class="app">
+<div class="top"><div class="logo"><div class="logo-icon">🗄️</div><div><h1>SEB<span>GBX</span></h1><p>Professional Viga • ADMIN</p></div></div><div class="top-right"><span class="bell">🔔</span><div class="cat">🐱</div><button class="ham" onclick="toggleDrawer(true)">☰</button></div></div>
+<div id="tab-home" class="tab-section">
+<div class="vps"><div class="vps-head"><small>VPS STATUS</small><span class="vps-on" id="vpsOnBadge">🟢 VPS ON</span></div><h2>🗄️ Online</h2><p>📍 Lagos • NG-01 • Secured</p>
+<div class="vps-stats"><div class="vps-stat"><small>👥 Active Users</small><b id="activeCount">0</b><p>Friends with code</p></div><div class="vps-stat"><small>🗄️ VPS Data Used</small><b id="vpsData">0GB <span>/ 10,000GB</span></b><div class="bar"><i id="dataBar"></i></div><p id="vpsRemainText">Remain: 10,000GB • Given: 0GB</p></div><div class="vps-stat"><small>🕐 System</small><b>Secured</b><p>Oracle Cloud</p></div></div></div>
+<div class="api-off-banner" id="apiOffBanner">🔴 API OFF — Future app keys paused. Tap ☰ → Turn ON to resume.</div>
+<div class="actions-card"><div class="actions"><button class="action" onclick="openAdd()"><span class="a-icon a-pink">💖</span><b>Add Friend</b><span>Create username + code ›</span></button><button class="action" onclick="loadFriends()"><span class="a-icon a-yellow">🔄</span><b>Refresh</b><span>Reload list</span></button></div></div>
+<div class="ann"><b>📢 Announcement • Expires in 24h</b><p id="annShow">No announcement yet.</p><input id="annInput" placeholder="Type message for all friends..."><button onclick="postAnn()">📢 Post for All Friends</button></div>
+<input class="search" id="searchInput" placeholder="🔍 Search friend by name or phone..." oninput="loadFriends()">
+<div class="list-head"><h3>Friends List</h3><a href="#" onclick="switchTab('friends'); return false;">See all ›</a></div>
+<div class="friends" id="friendsListHome"></div>
+</div>
+<div id="tab-friends" class="tab-section hidden"><div class="list-head"><h3>Friends List</h3><a href="#" onclick="openAdd(); return false;">+ Add</a></div><div class="friends" id="friendsList"></div></div>
+<div id="tab-vpn" class="tab-section hidden"><div class="list-head"><h3>How Security Work</h3></div><div class="vpn-box"><b>🔒 1. Username unique</b><p>If 'ada' exist, use ada885.</p></div><div class="vpn-box"><b>🔑 2. Long code</b><p>16 random chars.</p></div><div class="vpn-box"><b>♻️ 3. Resend = Old die</b><p>Old code go become inactive.</p></div><div class="vpn-box"><b>📢 4. Announcement = 24h</b><p>Announcement go expire after 24 hours.</p></div><div class="vpn-box"><b>📦 5. Code die = MB or 30 days</b><p>Whichever finish first go kill code.</p></div><div class="vpn-box"><b>🗄️ 6. VPS = 10,000GB</b><p>Oracle Free 10TB/month.</p></div><div class="vpn-box"><b>🧪 7. SEBGBX API = Test + Live</b><p>Both READ DATA ONLY. Test = fake data, Live = real data.</p></div></div>
+<div id="tab-profile" class="tab-section hidden"><div class="list-head"><h3>Profile</h3></div><div class="profile-box"><div class="big-cat">🐱</div><h3>Professional Viga (Admin)</h3><p>SEBGBX • Personal VPS<br>Lagos • NG-01 • Oracle Cloud</p></div></div>
+<div class="nav"><button class="active" onclick="switchTab('home', this)"><span>🏠</span>Home</button><button onclick="switchTab('friends', this)"><span>👥</span>Friends</button><button onclick="switchTab('vpn', this)"><span>🔒</span>Security</button><button onclick="switchTab('profile', this)"><span>👤</span>Profile</button></div>
+</div>
+<script>
+var lastCode="", lastName="", lastLimit=5, lastPhone="";
+var SB_URL="https://wrppacsxotxnskfubfbm.supabase.co";
+var SB_KEY="sb_publishable_UPw-XOhCxOwAxJcRbC-eag_BfKbD3Qc";
+function makeSebgbxKey(prefix){ var c="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"; var s=prefix+"_"; for(var i=0;i<48;i++) s+=c[Math.floor(Math.random()*c.length)]; return s; }
+function maskKey(k){ if(!k) return "—"; if(k.length<=14) return k.slice(0,6)+"..."; return k.slice(0,14)+"..."+k.slice(-4); }
+function getKey(type){ return localStorage.getItem('sebgbx_api_'+type)||""; }
+function renderKeys(){
+  var t=getKey('test'); var l=getKey('live');
+  document.getElementById('maskTest').textContent=t?maskKey(t):"Not generated yet — Tap Generate";
+  document.getElementById('maskLive').textContent=l?maskKey(l):"Not generated yet — Tap Generate";
+  document.getElementById('testMeta').textContent=t?"Status: Active • Created: "+(localStorage.getItem('sebgbx_api_test_created')||"—"):"Status: —";
+  document.getElementById('liveMeta').textContent=l?"Status: Active • Created: "+(localStorage.getItem('sebgbx_api_live_created')||"—"):"Status: —";
+  var apiOn = localStorage.getItem('sebgbx_api_on')!=="off";
+  document.getElementById('apiStatusText').textContent = apiOn ? "🟢 API: ON — Test + Live dey work" : "🔴 API: OFF — Test + Live paused";
+  document.getElementById('apiToggleBtn').textContent = apiOn ? "🔴 Turn OFF Both API Keys" : "🟢 Turn ON Both API Keys";
+  document.getElementById('apiOffBanner').style.display = apiOn ? "none" : "block";
+}
+function generateKey(type){ var prefix = type==='test' ? 'sebgbx_test' : 'sebgbx_live'; var k = makeSebgbxKey(prefix); localStorage.setItem('sebgbx_api_'+type, k); localStorage.setItem('sebgbx_api_'+type+'_created', new Date().toLocaleString()); renderKeys(); alert('✅ '+type+' key generated!'); }
+function regenKey(type){ if(!confirm('Old '+type+' key go die. Continue?')) return; generateKey(type); }
+function copyKey(type){ var k=getKey(type); if(!k){alert('Generate key first!');return;} if(navigator.clipboard) navigator.clipboard.writeText(k); alert('Copied '+type+' key!'); }
+function toggleApi(){ var cur = localStorage.getItem('sebgbx_api_on')!=="off"; localStorage.setItem('sebgbx_api_on', cur ? "off" : "on"); renderKeys(); }
+function saveVps(){ var v=document.getElementById('kVps').value; localStorage.setItem('sebgbx_vps',v); alert('✅ VPS IP saved: '+v); }
+function copyInput(id){ var v=document.getElementById(id).value; if(!v){alert('Empty!');return;} if(navigator.clipboard) navigator.clipboard.writeText(v); alert('Copied: '+v); }
+function toggleDrawer(open){ document.getElementById('drawer').classList.toggle('open', open); if(open) renderKeys(); }
+function switchTab(tab, btn){ toggleDrawer(false); document.querySelectorAll('.tab-section').forEach(function(s){s.classList.add('hidden');}); document.getElementById('tab-'+tab).classList.remove('hidden'); document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');}); if(btn) btn.classList.add('active'); if(tab==='friends' || tab==='home') loadFriends(); }
+async function loadFriends(){
+  try{
+    if(SB_URL.indexOf('PASTE')!==-1){ renderFriends([]); return; }
+    var res = await fetch(SB_URL+"/rest/v1/friends?select=*&order=id.desc", {headers:{apikey:SB_KEY, Authorization:"Bearer "+SB_KEY}});
+    var data = await res.json();
+    if(!Array.isArray(data)){ renderFriends([]); return; }
+    renderFriends(data);
+  }catch(e){ renderFriends([]); }
+}
+function renderFriends(list){
+  var q=(document.getElementById('searchInput').value||'').toLowerCase();
+  var filtered = list.filter(function(f){ return !q || (f.name||'').toLowerCase().includes(q) || (f.phone||'').includes(q); });
+  document.getElementById('activeCount').textContent = list.length;
+  var totalGiven = list.reduce(function(a,f){return a+(parseFloat(f.gb||5)||0)},0);
+  document.getElementById('vpsData').innerHTML = totalGiven.toFixed(0)+"GB <span>/ 10,000GB</span>";
+  document.getElementById('vpsRemainText').textContent = "Remain: "+(10000-totalGiven).toFixed(0)+"GB • Given: "+totalGiven.toFixed(0)+"GB";
+  document.getElementById('dataBar').style.width = Math.min(100, totalGiven/100)+"%";
+  var html = "";
+  if(filtered.length===0) 
